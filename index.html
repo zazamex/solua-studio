@@ -627,7 +627,8 @@ function render(){
 /* ---------- HOY ---------- */
 function vHoy(){
   const T = today();
-  const mine = state.role==='instructor' ? (s=>s.staffId==='S2') : (()=>true);
+  const yoId = perfil ? perfil.id : null;
+  const mine = state.role==='instructor' ? (s=>s.staffId===yoId) : (()=>true);
   const all = state.sessions.filter(s=>s.date===T && mine(s)).sort((a,b)=>t2m(a.time)-t2m(b.time));
   const activas = all.filter(s=>live(s) && s.status!=='bloqueo');
   const porCerrar = all.filter(s=>['reservada','confirmada'].includes(s.status) && endMin(s) < nowMin());
@@ -673,7 +674,7 @@ function vHoy(){
     <div class="stat"><b>${ocup}%</b><small>Ocupación de máquinas</small><div class="foot">${usadas} de ${capacidadDia} espacios del día</div></div>
     <div class="stat"><b>${state.clients.filter(c=>c.status==='activo'&&creditsOf(c.id)>0).length}</b><small>Clientes con sesiones vigentes</small><div class="foot">${state.clients.filter(c=>c.status==='activo').length} clientes activos</div></div>
     ${state.role==='instructor'
-      ? `<div class="stat"><b>${state.sessions.filter(s=>s.staffId==='S2'&&live(s)&&s.date>=monday(T)&&s.date<=addDays(monday(T),6)).length}</b><small>Tus sesiones esta semana</small><div class="foot">Desde el ${esc(fmtShort(monday(T)))}</div></div>`
+      ? `<div class="stat"><b>${state.sessions.filter(s=>s.staffId===yoId&&live(s)&&s.date>=monday(T)&&s.date<=addDays(monday(T),6)).length}</b><small>Tus sesiones esta semana</small><div class="foot">Desde el ${esc(fmtShort(monday(T)))}</div></div>`
       : `<div class="stat"><b>${money(ingresosHoy)}</b><small>Cobrado hoy</small><div class="foot">${state.sales.filter(v=>v.date===T).length} ventas registradas</div></div>`}
   </div>
 
@@ -763,7 +764,7 @@ function vAgenda(){
     const start = monday(agendaDate);
     const days = Array.from({length:7},(_,i)=>addDays(start,i));
     return head + `<div class="card"><div class="week-grid">${days.map(d=>{
-      const ss = state.sessions.filter(s=>s.date===d && (state.role!=='instructor'||s.staffId==='S2')).sort((a,b)=>t2m(a.time)-t2m(b.time));
+      const ss = state.sessions.filter(s=>s.date===d && (state.role!=='instructor'||s.staffId===(perfil?perfil.id:null))).sort((a,b)=>t2m(a.time)-t2m(b.time));
       return `<div class="wday ${d===today()?'today':''}">
         <div class="wday-num"><span>${dowShort(d)} ${dObj(d).getDate()}</span><span>${ss.filter(live).length||''}</span></div>
         ${isClosed(d)?`<span class="tiny muted">Cerrado</span>`:''}
