@@ -314,7 +314,8 @@ const addDays = (s,n) => { const d = dObj(s); d.setDate(d.getDate()+n); return i
 const diffDays = (a,b) => Math.round((dObj(a)-dObj(b))/86400000);
 const t2m = t => { const [h,m] = String(t).split(':').map(Number); return h*60 + (m||0); };
 const m2t = m => `${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
-const money = n => '$' + Number(n||0).toLocaleString('es-MX', {maximumFractionDigits:0});
+const money = n => { const v = Number(n || 0);
+  return (v < 0 ? '-$' : '$') + Math.abs(v).toLocaleString('es-MX', {maximumFractionDigits:0}); };
 const fmtLong  = s => new Intl.DateTimeFormat('es-MX',{weekday:'long',day:'numeric',month:'long'}).format(dObj(s));
 const fmtShort = s => new Intl.DateTimeFormat('es-MX',{day:'numeric',month:'short'}).format(dObj(s)).replace('.','');
 const dowShort = s => new Intl.DateTimeFormat('es-MX',{weekday:'short'}).format(dObj(s)).replace('.','').toUpperCase();
@@ -348,6 +349,7 @@ const VIEWS = {
   agenda:     {title:'Agenda',               crumb:'RESERVAS Y HORARIOS', ico:'▦', group:'principal', roles:['owner','recepcion','instructor']},
   clientes:   {title:'Clientes',             crumb:'COMUNIDAD SOLÜA',     ico:'◉', group:'principal', roles:['owner','recepcion','instructor']},
   planes:     {title:'Planes y pagos',       crumb:'INGRESOS',            ico:'◇', group:'principal', roles:['owner','recepcion']},
+  finanzas:   {title:'Finanzas',             crumb:'DINERO DEL ESTUDIO',  ico:'$', group:'principal', roles:['owner']},
   ocupacion:  {title:'Ocupación y resultados',crumb:'MEDICIÓN',           ico:'◴', group:'principal', roles:['owner']},
   interesados:{title:'Interesados',          crumb:'PRIMER CONTACTO',     ico:'✧', group:'mas',       roles:['owner','recepcion']},
   servicios:  {title:'Servicios y espacios', crumb:'CONFIGURACIÓN',       ico:'◈', group:'mas',       roles:['owner']},
@@ -378,7 +380,7 @@ function estadoVacio(){
       cancelHours:24, lateToleranceMin:10, creditOnEarlyCancel:'devolver',
       policyText:'', waitlistText:'', earlyCancelText:'' },
     resources:[], staff:[], services:[], packages:[], clients:[], sales:[],
-    moves:[], sessions:[], leads:[], waitlist:[], decisions:[], log:[]
+    moves:[], sessions:[], leads:[], waitlist:[], decisions:[], log:[], expenses:[]
   };
 }
 
@@ -415,13 +417,14 @@ async function cargar(){
     sb.from('interesados').select('*').order('fecha', {ascending:false}),
     sb.from('lista_espera').select('*').order('fecha'),
     sb.from('decisiones').select('*').order('orden'),
-    sb.from('bitacora').select('*').order('ts', {ascending:false}).limit(50)
+    sb.from('bitacora').select('*').order('ts', {ascending:false}).limit(50),
+    sb.from('gastos').select('*').order('fecha', {ascending:false})
   ]);
 
   const fallo = r.find(x => x.error);
   if(fallo) console.warn('SOLÜA · carga parcial:', fallo.error);
 
-  const [aj, esp, srv, pq, per, cl, ve, mo, se, le, we, de, bi] = r.map(x => x.data || []);
+  const [aj, esp, srv, pq, per, cl, ve, mo, se, le, we, de, bi, ga] = r.map(x => x.data || []);
   const a = aj[0] || {};
 
   if(a.texto_politica) state.settings = {
@@ -436,9 +439,12 @@ async function cargar(){
   state.resources = esp.map(x => ({id:x.id, name:x.nombre, type:x.tipo, capacity:x.capacidad, active:x.activo, note:x.nota || '', orden:x.orden}));
   state.services  = srv.map(x => ({id:x.id, name:x.nombre, duration:x.duracion_min, capacity:x.capacidad, price:Number(x.precio), element:x.elemento, resType:x.tipo_espacio, active:x.activo, note:x.nota || ''}));
   state.packages  = pq.map(x => ({id:x.id, name:x.nombre, credits:x.sesiones, validityDays:x.vigencia_dias, price:Number(x.precio), kind:x.tipo, active:x.activo, note:x.nota || ''}));
-  state.staff     = per.map(x => ({id:x.id, name:x.nombre, role:ROL_MAP[x.rol] || x.rol, phone:x.telefono || '', active:x.activo, services:[], note:''}));
+  state.staff     = per.map(x => ({id:x.id, name:x.nombre, role:ROL_MAP[x.rol] || x.rol, phone:x.telefono || '', active:x.activo,
+                                   pagoModo:x.pago_modo || 'sesion', pagoTarifa:Number(x.pago_tarifa || 0), services:[], note:''}));
+  state.expenses  = ga.map(x => ({id:x.id, date:x.fecha, concept:x.concepto, category:x.categoria,
+                                  amount:Number(x.monto), method:x.metodo, recurring:x.recurrente, note:x.nota || ''}));
   state.clients   = cl.map(x => ({id:x.id, name:x.nombre, phone:x.telefono || '', email:x.email || '', since:x.desde, experience:x.experiencia || '', health:x.salud || '', note:x.nota || '', status:x.estado}));
-  state.sales     = ve.map(x => ({id:x.id, clientId:x.cliente_id, packageId:x.paquete_id, date:x.fecha, amount:Number(x.monto), method:x.metodo, credits:x.sesiones, remaining:x.restantes, expires:x.vence, note:x.nota || ''}));
+  state.sales     = ve.map(x => ({id:x.id, clientId:x.cliente_id, packageId:x.paquete_id, date:x.fecha, amount:Number(x.monto), method:x.metodo, credits:x.sesiones, remaining:x.restantes, expires:x.vence, note:x.nota || '', paid:x.pagado !== false, paidOn:x.pagado_en}));
   state.moves     = mo.map(x => ({id:x.id, date:x.fecha, clientId:x.cliente_id, saleId:x.venta_id, sessionId:x.sesion_id, type:x.tipo, qty:x.cantidad, desc:x.descripcion || '', offPackage:x.sin_paquete}));
   state.sessions  = se.map(x => ({
     id:x.id, date:x.fecha, time:hhmm(x.hora), duration:x.duracion_min,
@@ -618,8 +624,9 @@ function render(){
   renderNav();
   $('#crumb').textContent = VIEWS[view].crumb;
   $('#pageTitle').textContent = VIEWS[view].title;
-  const fn = ({hoy:vHoy, agenda:vAgenda, clientes:vClientes, planes:vPlanes, ocupacion:vOcupacion,
-               interesados:vInteresados, servicios:vServicios, equipo:vEquipo, politica:vPolitica, datos:vDatos})[view];
+  const fn = ({hoy:vHoy, agenda:vAgenda, clientes:vClientes, planes:vPlanes, finanzas:vFinanzas,
+               ocupacion:vOcupacion, interesados:vInteresados, servicios:vServicios,
+               equipo:vEquipo, politica:vPolitica, datos:vDatos})[view];
   $('#main').innerHTML = fn();
   window.scrollTo({top:0});
 }
@@ -905,8 +912,9 @@ function vPlanes(){
   const T = today();
   const from = salesRange==='hoy' ? T : salesRange==='semana' ? monday(T) : T.slice(0,7)+'-01';
   const sales = state.sales.filter(v=>v.date>=from).sort((a,b)=>b.date.localeCompare(a.date));
-  const total = sum(sales,v=>v.amount);
-  const ticket = sales.length ? Math.round(total/sales.length) : 0;
+  const total = sum(sales.filter(v=>v.paid), v=>v.amount);
+  const pendiente = sum(sales.filter(v=>!v.paid), v=>v.amount);
+  const ticket = sales.length ? Math.round(sum(sales,v=>v.amount)/sales.length) : 0;
   const metodos = {};
   sales.forEach(v=>{ metodos[v.method] = (metodos[v.method]||0) + v.amount; });
   const porVencer = state.sales.filter(v=>v.remaining>0 && v.expires>=T && diffDays(v.expires,T)<=7);
@@ -917,7 +925,7 @@ function vPlanes(){
     <div class="row"><button class="btn sm" data-act="newPackage">＋ Paquete</button><button class="btn sm primary" data-act="sellPackage">＋ Registrar venta</button></div>
   </div>
   <div class="grid g4 mb">
-    <div class="stat"><b>${money(total)}</b><small>Cobrado en el periodo</small><div class="foot">${sales.length} ventas</div></div>
+    <div class="stat"><b>${money(total)}</b><small>Cobrado en el periodo</small><div class="foot">${sales.length} ventas${pendiente?` · ${money(pendiente)} por cobrar`:''}</div></div>
     <div class="stat"><b>${money(ticket)}</b><small>Ticket promedio</small><div class="foot">Por venta registrada</div></div>
     <div class="stat"><b>${sum(state.sales.filter(v=>v.expires>=T),v=>v.remaining)}</b><small>Sesiones vendidas sin usar</small><div class="foot">Compromiso por cumplir</div></div>
     <div class="stat"><b>${porVencer.length}</b><small>Paquetes por vencer</small><div class="foot">En los próximos 7 días</div></div>
@@ -929,7 +937,8 @@ function vPlanes(){
         <thead><tr><th>Fecha</th><th>Cliente</th><th>Paquete</th><th>Método</th><th class="num">Monto</th><th class="num">Saldo</th></tr></thead>
         <tbody>${sales.map(v=>`<tr class="clickable" data-act="openClient" data-id="${v.clientId}">
           <td class="muted">${esc(fmtShort(v.date))}</td><td><strong>${esc(cli(v.clientId).name)}</strong></td>
-          <td class="muted">${esc(pack(v.packageId).name)}</td><td class="muted">${esc(v.method)}</td>
+          <td class="muted">${esc(pack(v.packageId).name)}</td>
+          <td class="muted">${esc(v.method)}${v.paid?'':' <span class="pill copper">por cobrar</span>'}</td>
           <td class="num">${money(v.amount)}</td><td class="num">${v.remaining}/${v.credits}</td></tr>`).join('')}</tbody>
         <tfoot><tr><th colspan="4">Total</th><th class="num">${money(total)}</th><th></th></tr></tfoot></table></div>`
       :`<div class="empty"><strong>Sin ventas en el periodo</strong>Registra una venta para verla aquí.</div>`}
@@ -1199,6 +1208,196 @@ function vPolitica(){
   </div>`;
 }
 
+/* ---------- FINANZAS ---------- */
+const CATEGORIAS_GASTO = ['Renta','Equipo y mantenimiento','Pago al equipo','Insumos','Marketing','Servicios','Impuestos','Otros'];
+const MODO_PAGO = {sesion:'por sesión', hora:'por hora', porcentaje:'% del precio', fijo:'sueldo fijo', ninguno:'sin pago'};
+const mesDe = s => String(s || '').slice(0, 7);
+const nombreMes = m => cap(new Intl.DateTimeFormat('es-MX',{month:'long'}).format(new Date(m + '-02T12:00:00')));
+const cortoMes  = m => new Intl.DateTimeFormat('es-MX',{month:'short'}).format(new Date(m + '-02T12:00:00')).replace('.','');
+
+function pagoDe(p, sesiones, horas, valor){
+  if(p.pagoModo === 'sesion')     return sesiones * p.pagoTarifa;
+  if(p.pagoModo === 'hora')       return horas * p.pagoTarifa;
+  if(p.pagoModo === 'porcentaje') return valor * (p.pagoTarifa / 100);
+  if(p.pagoModo === 'fijo')       return p.pagoTarifa;
+  return 0;
+}
+
+function vFinanzas(){
+  const T = today(), mes = mesDe(T);
+  const ventasMes  = state.sales.filter(v => mesDe(v.date) === mes);
+  const ingresosMes = sum(ventasMes.filter(v => v.paid), v => v.amount);
+  const gastosMes   = sum(state.expenses.filter(g => mesDe(g.date) === mes), g => g.amount);
+  const utilidad    = ingresosMes - gastosMes;
+  const pendientes  = state.sales.filter(v => !v.paid);
+  const porCobrar   = sum(pendientes, v => v.amount);
+
+  // Dinero ya cobrado que todavía se debe en clases: el compromiso del estudio.
+  const comprometido = sum(
+    state.sales.filter(v => v.remaining > 0 && v.expires >= T),
+    v => (v.credits ? v.amount / v.credits : 0) * v.remaining
+  );
+
+  // Cartera
+  const activos     = state.clients.filter(c => c.status === 'activo');
+  const conPaquete  = activos.filter(c => creditsOf(c.id) > 0);
+  const nuevosMes   = state.clients.filter(c => mesDe(c.since) === mes);
+  const porVencer   = state.sales.filter(v => v.remaining > 0 && v.expires >= T && diffDays(v.expires, T) <= 14)
+                        .sort((a,b) => a.expires.localeCompare(b.expires));
+
+  // Seis meses de ingresos contra gastos
+  const meses = [];
+  for(let i = 5; i >= 0; i--){
+    const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - i);
+    const m = isoOf(d).slice(0,7);
+    meses.push({
+      m,
+      ing: sum(state.sales.filter(v => mesDe(v.date) === m && v.paid), v => v.amount),
+      gas: sum(state.expenses.filter(g => mesDe(g.date) === m), g => g.amount)
+    });
+  }
+  const tope = Math.max(1, ...meses.map(x => Math.max(x.ing, x.gas)));
+
+  // Horas y pago del equipo en el mes
+  const equipo = state.staff.filter(p => p.active).map(p => {
+    const suyas = state.sessions.filter(s => s.staffId === p.id
+                    && ['asistio','no_asistio'].includes(s.status) && mesDe(s.date) === mes);
+    const horas = sum(suyas, s => s.duration || svc(s.serviceId).duration || 0) / 60;
+    const valor = sum(suyas, s => svc(s.serviceId).price || 0);
+    return Object.assign({}, p, {sesiones:suyas.length, horas, valor, pago:pagoDe(p, suyas.length, horas, valor)});
+  }).filter(p => p.sesiones > 0 || (p.pagoModo === 'fijo' && p.pagoTarifa > 0));
+  const nomina = sum(equipo, p => p.pago);
+
+  const gastosRecientes = state.expenses.slice(0, 12);
+  const porCategoria = {};
+  state.expenses.filter(g => mesDe(g.date) === mes).forEach(g => { porCategoria[g.category] = (porCategoria[g.category] || 0) + g.amount; });
+
+  return `
+  <div class="row between mb">
+    <div><span class="muted small">${esc(nombreMes(mes))} · todo lo que entra y sale del estudio</span></div>
+    <div class="row">
+      <button class="btn sm" data-act="nav" data-view="planes">Ver ventas</button>
+      <button class="btn sm primary" data-act="newGasto">＋ Registrar gasto</button>
+    </div>
+  </div>
+
+  <div class="grid g4 mb">
+    <div class="stat"><b>${money(ingresosMes)}</b><small>Ingresos cobrados del mes</small><div class="foot">${ventasMes.filter(v=>v.paid).length} ventas pagadas</div></div>
+    <div class="stat"><b>${money(gastosMes)}</b><small>Gastos del mes</small><div class="foot">${state.expenses.filter(g=>mesDe(g.date)===mes).length} registrados</div></div>
+    <div class="stat"><b style="color:${utilidad>=0?'var(--success)':'var(--danger)'}">${money(utilidad)}</b><small>Utilidad del mes</small><div class="foot">Ingresos menos gastos</div></div>
+    <div class="stat"><b style="color:${porCobrar?'var(--warning)':'var(--plum)'}">${money(porCobrar)}</b><small>Por cobrar</small><div class="foot">${pendientes.length} ${pendientes.length===1?'venta pendiente':'ventas pendientes'}</div></div>
+  </div>
+
+  <div class="grid g2">
+    <div class="stack">
+      <div class="card">
+        <div class="card-head"><div><div class="kicker">Últimos 6 meses</div><h2>Ingresos contra gastos</h2></div></div>
+        ${meses.some(x=>x.ing||x.gas) ? meses.map(x => `
+          <div class="bar-row"><span class="muted">${esc(cortoMes(x.m))}${x.m===mes?' · hoy':''}</span>
+            <span class="bar-track" style="background:transparent;height:auto">
+              <span style="display:block;height:9px;border-radius:99px;background:var(--plum-3);width:${Math.round(x.ing/tope*100)}%"></span>
+              <span style="display:block;height:9px;border-radius:99px;background:var(--copper);width:${Math.round(x.gas/tope*100)}%;margin-top:3px"></span>
+            </span>
+            <span class="bar-val">${money(x.ing - x.gas)}</span></div>`).join('')
+        : `<div class="empty"><strong>Todavía sin movimientos</strong>Aquí verás cada mes en cuanto registres ventas y gastos.</div>`}
+        <p class="tiny muted mt"><span class="el-dot" style="background:var(--plum-3)"></span> ingresos · <span class="el-dot" style="background:var(--copper)"></span> gastos · a la derecha, la diferencia.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div><div class="kicker">Gastos</div><h2>Últimos registrados</h2></div>
+          <button class="btn sm primary" data-act="newGasto">＋ Gasto</button></div>
+        ${gastosRecientes.length ? `<div class="tbl-wrap"><table>
+          <thead><tr><th>Fecha</th><th>Concepto</th><th>Categoría</th><th>Forma</th><th class="num">Monto</th><th></th></tr></thead>
+          <tbody>${gastosRecientes.map(g => `<tr>
+            <td class="muted">${esc(fmtShort(g.date))}</td>
+            <td><strong>${esc(g.concept)}</strong>${g.recurring?' <span class="pill">mensual</span>':''}</td>
+            <td class="muted">${esc(g.category)}</td>
+            <td class="muted">${esc(g.method)}</td>
+            <td class="num">${money(g.amount)}</td>
+            <td><button class="btn sm ghost" data-act="editGasto" data-id="${g.id}">Abrir</button></td>
+          </tr>`).join('')}</tbody></table></div>`
+        : `<div class="empty"><strong>Sin gastos registrados</strong>Renta, mantenimiento de las máquinas, pago al equipo, insumos: lo que sale del estudio va aquí.</div>`}
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div><div class="kicker">${esc(nombreMes(mes))}</div><h2>Horas y pago del equipo</h2></div></div>
+        ${equipo.length ? `<div class="tbl-wrap"><table>
+          <thead><tr><th>Integrante</th><th class="num">Sesiones</th><th class="num">Horas</th><th>Cómo se le paga</th><th class="num">A pagar</th></tr></thead>
+          <tbody>${equipo.map(p => `<tr class="clickable" data-act="editStaff" data-id="${p.id}">
+            <td><strong>${esc(p.name)}</strong></td>
+            <td class="num">${p.sesiones}</td>
+            <td class="num">${p.horas.toFixed(1)}</td>
+            <td class="muted">${esc(MODO_PAGO[p.pagoModo] || p.pagoModo)}${p.pagoTarifa?` · ${p.pagoModo==='porcentaje'?p.pagoTarifa+'%':money(p.pagoTarifa)}`:' · <span style="color:var(--warning)">falta tarifa</span>'}</td>
+            <td class="num"><strong>${money(p.pago)}</strong></td>
+          </tr>`).join('')}</tbody>
+          <tfoot><tr><th colspan="4">Total estimado del mes</th><th class="num">${money(nomina)}</th></tr></tfoot></table></div>
+          <div class="row between mt">
+            <span class="tiny muted">Cuenta las sesiones que ya se registraron como asistidas o como inasistencia: en ambas la instructora estuvo.</span>
+            ${nomina ? `<button class="btn sm soft" data-act="gastoNomina" data-monto="${Math.round(nomina)}">Registrarlo como gasto</button>` : ''}
+          </div>`
+        : `<div class="empty"><strong>Sin sesiones impartidas este mes</strong>Al registrar asistencias aparecerán aquí las horas de cada instructora y lo que le toca cobrar.</div>`}
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="card">
+        <div class="card-head"><div><div class="kicker">Cartera</div><h2>Clientes</h2></div>
+          <button class="btn sm" data-act="nav" data-view="clientes">Ver todos</button></div>
+        <div class="stack small">
+          <div class="row between"><span class="muted">Registrados en total</span><strong>${state.clients.length}</strong></div>
+          <div class="row between"><span class="muted">Activos</span><strong>${activos.length}</strong></div>
+          <div class="row between"><span class="muted">Con paquete vigente</span><strong style="color:var(--success)">${conPaquete.length}</strong></div>
+          <div class="row between"><span class="muted">Activos sin paquete</span><strong style="color:${activos.length-conPaquete.length?'var(--warning)':'var(--muted)'}">${activos.length - conPaquete.length}</strong></div>
+          <div class="row between"><span class="muted">Nuevos este mes</span><strong>${nuevosMes.length}</strong></div>
+          <div class="row between"><span class="muted">En pausa</span><strong>${state.clients.filter(c=>c.status==='inactivo').length}</strong></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div><div class="kicker">Compromiso</div><h2>Clases ya pagadas</h2></div></div>
+        <div class="stat" style="box-shadow:none;border:0;padding:0">
+          <b>${money(comprometido)}</b>
+          <small>en ${sum(state.sales.filter(v=>v.vigente!==false && v.remaining>0 && v.expires>=T), v=>v.remaining)} sesiones vendidas sin usar</small>
+        </div>
+        <p class="tiny muted mt">Dinero que ya cobraste pero que todavía debes en clases. No es ganancia libre: es trabajo comprometido.</p>
+      </div>
+
+      ${pendientes.length ? `<div class="card">
+        <div class="card-head"><div><div class="kicker">Por cobrar</div><h2>Pagos pendientes</h2></div></div>
+        <div class="stack">${pendientes.map(v => `
+          <div class="ses" style="--el:var(--warning)">
+            <span class="ses-time"><b>${diffDays(today(), v.date)}</b><small>días</small></span>
+            <span class="ses-info"><strong>${esc(cli(v.clientId).name)}</strong>
+              <span class="ses-meta">${esc(pack(v.packageId).name)} · ${money(v.amount)} · desde ${esc(fmtShort(v.date))}</span></span>
+            <span class="ses-end"><button class="btn sm ok" data-act="marcarPagado" data-id="${v.id}">Ya pagó</button></span>
+          </div>`).join('')}</div>
+      </div>` : ''}
+
+      <div class="card">
+        <div class="card-head"><div><div class="kicker">Siguientes 14 días</div><h2>Paquetes por vencer</h2></div></div>
+        ${porVencer.length ? `<div class="stack">${porVencer.map(v => `
+          <button class="ses" style="--el:var(--copper)" data-act="openClient" data-id="${v.clientId}">
+            <span class="ses-time"><b>${diffDays(v.expires, T)}</b><small>días</small></span>
+            <span class="ses-info"><strong>${esc(cli(v.clientId).name)}</strong>
+              <span class="ses-meta">${v.remaining} sin usar · ${money((v.credits?v.amount/v.credits:0)*v.remaining)} · vence ${esc(fmtShort(v.expires))}</span></span>
+            <span class="ses-end"><span class="pill copper">Contactar</span></span>
+          </button>`).join('')}</div>`
+        : `<div class="empty">Ningún paquete vence en las próximas dos semanas.</div>`}
+      </div>
+
+      ${Object.keys(porCategoria).length ? `<div class="card">
+        <div class="card-head"><div><div class="kicker">${esc(nombreMes(mes))}</div><h2>Gastos por categoría</h2></div></div>
+        ${Object.entries(porCategoria).sort((a,b)=>b[1]-a[1]).map(([k,v]) => `
+          <div class="bar-row"><span class="muted">${esc(k)}</span>
+            <span class="bar-track"><span style="width:${Math.round(v/Math.max(1,gastosMes)*100)}%;background:var(--copper)"></span></span>
+            <span class="bar-val">${money(v)}</span></div>`).join('')}
+      </div>` : ''}
+    </div>
+  </div>
+
+  <p class="tiny muted mt">Todas las cifras salen de lo que el equipo registra en el portal. Los precios de los servicios siguen siendo de referencia hasta que cierres la estructura de precios (Master Brief §14 y §15).</p>`;
+}
+
 /* ---------- DATOS ---------- */
 function vDatos(){
   const counts = [['Clientes',state.clients.length],['Sesiones',state.sessions.length],['Ventas',state.sales.length],
@@ -1361,7 +1560,7 @@ function saleForm(clientId){
       </select></div>
       <div class="field"><label>Monto cobrado</label><input class="input" id="vAmount" type="number" min="0" step="50" placeholder="Se llena con el precio del paquete" /></div>
       <div class="field"><label>Método de pago</label><select class="select" id="vMethod">
-        ${['Efectivo','Tarjeta','Transferencia','Pago en estudio pendiente'].map(x=>`<option>${x}</option>`).join('')}
+        ${['Efectivo','Tarjeta','Transferencia','Pago pendiente'].map(x=>`<option>${x}</option>`).join('')}
       </select></div>
       <div class="field full"><label>Nota</label><input class="input" id="vNote" placeholder="Opcional" /></div>
     </div>
@@ -1449,6 +1648,11 @@ function staffForm(id){
       <div class="field"><label>Acceso</label><select class="select" id="pActive" ${yo?'disabled':''}>
         <option value="1" ${p.active?'selected':''}>Activo</option><option value="" ${!p.active?'selected':''}>Suspendido</option>
       </select></div>
+      <div class="field"><label>Cómo se le paga</label><select class="select" id="pModo">
+        ${Object.entries(MODO_PAGO).map(([k,l])=>`<option value="${k}" ${(p.pagoModo||'sesion')===k?'selected':''}>${cap(l)}</option>`).join('')}
+      </select></div>
+      <div class="field"><label>Tarifa</label><input class="input" id="pTarifa" type="number" min="0" step="10" value="${p.pagoTarifa||0}" />
+        <small>Monto por sesión o por hora, el porcentaje, o el sueldo del mes, según lo que elegiste.</small></div>
     </div>
     <div class="notice info">Para dar de alta a alguien, pídele que se registre en el portal con su correo. Aparecerá aquí <strong>sin acceso</strong> hasta que tú le asignes un rol y lo pongas en Activo. Nadie entra al estudio sin que tú lo autorices.</div>`,
     actions:`<button class="btn ghost" data-act="closeDrawer">Cancelar</button>
@@ -1477,6 +1681,34 @@ function packageForm(id){
     </div>`,
     actions:`<button class="btn ghost" data-act="closeDrawer">Cancelar</button>
       <button class="btn primary" data-act="savePackage" data-id="${id||''}">Guardar</button>`
+  });
+}
+
+function gastoForm(id, prellenado){
+  const g = id ? (state.expenses.find(x => x.id === id) || {}) : (prellenado || {});
+  openDrawer({
+    eyebrow: id ? 'Editar gasto' : 'Nuevo gasto',
+    title: id ? (g.concept || 'Gasto') : 'Registrar un gasto',
+    desc: 'Lo que sale del estudio: renta, mantenimiento de las máquinas, pago al equipo, insumos, publicidad.',
+    body:`<div class="fgrid">
+      <div class="field full"><label>Concepto *</label><input class="input" id="gConcepto" value="${esc(g.concept || '')}" placeholder="Ej. Renta de diciembre" /></div>
+      <div class="field"><label>Monto *</label><input class="input" id="gMonto" type="number" min="0" step="50" value="${g.amount != null ? g.amount : ''}" /></div>
+      <div class="field"><label>Fecha</label><input class="input" id="gFecha" type="date" value="${g.date || today()}" /></div>
+      <div class="field"><label>Categoría</label><select class="select" id="gCat">
+        ${CATEGORIAS_GASTO.map(c => `<option ${g.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+      </select></div>
+      <div class="field"><label>Forma de pago</label><select class="select" id="gMetodo">
+        ${['Efectivo','Tarjeta','Transferencia','Domiciliado'].map(x => `<option ${g.method === x ? 'selected' : ''}>${x}</option>`).join('')}
+      </select></div>
+      <div class="field full"><label class="checkline"><input type="checkbox" id="gRec" ${g.recurring ? 'checked' : ''} />
+        <span>Se repite cada mes (renta, servicios, sueldos). Solo es una marca para reconocerlo; no se registra solo.</span></label></div>
+      <div class="field full"><label>Nota</label><input class="input" id="gNota" value="${esc(g.note || '')}" /></div>
+    </div>`,
+    actions:`<div class="row">${id ? `<button class="btn bad" data-act="deleteGasto" data-id="${id}">Eliminar</button>` : ''}</div>
+      <div class="row">
+        <button class="btn ghost" data-act="closeDrawer">Cancelar</button>
+        <button class="btn primary" data-act="saveGasto" data-id="${id || ''}">Guardar</button>
+      </div>`
   });
 }
 
@@ -1814,6 +2046,8 @@ document.addEventListener('click', async e => {
         fila.rol = ROL_DB[$('#pRole').value] || 'instructor';
         fila.activo = !!$('#pActive').value;
       }
+      fila.pago_modo   = $('#pModo').value;
+      fila.pago_tarifa = Number($('#pTarifa').value) || 0;
       await aplicar(sb.from('perfiles').update(fila).eq('id', t.dataset.id), 'Equipo actualizado.');
       break;
     }
@@ -1860,6 +2094,40 @@ document.addEventListener('click', async e => {
       break;
     case 'dropWait':
       await aplicar(sb.from('lista_espera').delete().eq('id', id), 'Quitada de la lista.');
+      break;
+
+    case 'newGasto': gastoForm(null); break;
+    case 'editGasto': gastoForm(id); break;
+    case 'gastoNomina':
+      gastoForm(null, {
+        concept: 'Pago al equipo · ' + nombreMes(today().slice(0,7)),
+        amount: Number(t.dataset.monto) || 0,
+        category: 'Pago al equipo',
+        date: today()
+      });
+      break;
+    case 'saveGasto': {
+      const fila = {
+        concepto: $('#gConcepto').value.trim(),
+        monto: Number($('#gMonto').value) || 0,
+        fecha: $('#gFecha').value || today(),
+        categoria: $('#gCat').value,
+        metodo: $('#gMetodo').value,
+        recurrente: $('#gRec').checked,
+        nota: $('#gNota').value.trim() || null
+      };
+      if(!fila.concepto){ toast('Escribe de qué es el gasto.'); return; }
+      if(!fila.monto){ toast('El monto no puede quedar en cero.'); return; }
+      if(!t.dataset.id) fila.creado_por = sesionUsuario.id;
+      await aplicar(t.dataset.id ? sb.from('gastos').update(fila).eq('id', t.dataset.id)
+                                 : sb.from('gastos').insert(fila), 'Gasto registrado.');
+      break;
+    }
+    case 'deleteGasto':
+      await aplicar(sb.from('gastos').delete().eq('id', id), 'Gasto eliminado.');
+      break;
+    case 'marcarPagado':
+      await aplicar(sb.from('ventas').update({pagado:true, pagado_en:today()}).eq('id', id), 'Pago registrado.');
       break;
 
     case 'export': await doExport(); break;
