@@ -1,0 +1,2027 @@
+<!DOCTYPE html>
+<html lang="es-MX" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#4b394b" />
+<title>SOLÜA Studio</title>
+<style>
+/* ============================================================
+   SOLÜA Studio · Portal de operación
+   Tokens alineados con My SOLÜA V12 (un solo sistema visual)
+   ============================================================ */
+:root{
+  --plum:#4b394b;--plum-2:#624d63;--plum-3:#806d81;--plum-pale:#eee8ef;
+  --ivory:#f7f4ef;--paper:#fffdfa;--sand:#e9e1d7;--stone:#b9ad9f;--ink:#28242a;
+  --muted:#827982;--line:#e9e3e8;--copper:#b88369;--blue:#8095a1;--sage:#94a18f;
+  --success:#597c68;--success-bg:#e8f0ea;--warning:#a67b4d;--warning-bg:#f8f0e2;
+  --danger:#a65e62;--danger-bg:#f7e9ea;
+  --el-tierra:#b9ad9f;--el-agua:#8095a1;--el-aire:#94a18f;--el-fuego:#b88369;
+  --bg:#ece8e3;--shadow:0 18px 54px rgba(55,39,55,.10);--shadow-sm:0 2px 8px rgba(55,39,55,.06);
+  --radius:20px;--radius-sm:12px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --plum:#cbb6cc;--plum-2:#b59bb6;--plum-3:#8e7a90;--plum-pale:#332a35;
+    --ivory:#211d23;--paper:#282330;--sand:#322c34;--stone:#6f6670;--ink:#f2ecef;
+    --muted:#a79da8;--line:#3a3340;--copper:#cf9b78;--blue:#8fa7b6;--sage:#a3b39d;
+    --success:#8fb79b;--success-bg:#26362c;--warning:#d3a876;--warning-bg:#3a2f20;
+    --danger:#d08f93;--danger-bg:#3a2527;
+    --bg:#161319;--shadow:0 18px 54px rgba(0,0,0,.45);--shadow-sm:0 2px 8px rgba(0,0,0,.3);
+  }
+}
+:root[data-theme="dark"]{
+  --plum:#cbb6cc;--plum-2:#b59bb6;--plum-3:#8e7a90;--plum-pale:#332a35;
+  --ivory:#211d23;--paper:#282330;--sand:#322c34;--stone:#6f6670;--ink:#f2ecef;
+  --muted:#a79da8;--line:#3a3340;--copper:#cf9b78;--blue:#8fa7b6;--sage:#a3b39d;
+  --success:#8fb79b;--success-bg:#26362c;--warning:#d3a876;--warning-bg:#3a2f20;
+  --danger:#d08f93;--danger-bg:#3a2527;
+  --bg:#161319;--shadow:0 18px 54px rgba(0,0,0,.45);--shadow-sm:0 2px 8px rgba(0,0,0,.3);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:13px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--plum-2);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+.serif{font-family:Georgia,"Times New Roman",serif;font-weight:400}
+
+/* ---------- Layout ---------- */
+.app{display:grid;grid-template-columns:238px minmax(0,1fr);min-height:100vh}
+.sidebar{background:var(--paper);border-right:1px solid var(--line);padding:22px 14px 16px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:11px;padding:0 10px 14px;border-bottom:1px solid var(--line)}
+.brand-mark{width:40px;height:40px;border-radius:50%;background:var(--plum);color:var(--paper);display:grid;place-items:center;font-family:Georgia,serif;font-size:19px;position:relative;overflow:hidden;flex:0 0 auto}
+.brand-mark:after{content:"";position:absolute;width:24px;height:24px;border:1px solid rgba(255,255,255,.5);border-radius:50%;transform:translate(9px,-8px)}
+.brand-word{font-family:Georgia,serif;letter-spacing:.16em;font-size:17px;color:var(--plum);line-height:1.1}
+.brand-sub{font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.side-group{display:flex;flex-direction:column;gap:3px}
+.side-label{font-size:9px;font-weight:800;letter-spacing:.15em;color:var(--muted);text-transform:uppercase;padding:0 12px 6px}
+.nav-item{border:0;background:transparent;text-align:left;display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:11px;color:var(--muted);font-size:12.5px;font-weight:550;width:100%;transition:.15s}
+.nav-item:hover{background:var(--plum-pale);color:var(--plum)}
+.nav-item.active{background:var(--plum-pale);color:var(--plum);font-weight:750}
+.nav-ico{width:17px;text-align:center;font-size:15px;flex:0 0 auto}
+.nav-badge{margin-left:auto;background:var(--copper);color:#fff;font-size:9px;font-weight:800;padding:2px 6px;border-radius:99px}
+.sidebar-bottom{margin-top:auto;border-top:1px solid var(--line);padding-top:14px;display:grid;gap:10px}
+.mini-profile{display:flex;align-items:center;gap:10px;padding:0 6px}
+.avatar{width:33px;height:33px;border-radius:50%;background:linear-gradient(135deg,var(--sand),var(--plum-3));color:var(--paper);display:grid;place-items:center;font-family:Georgia,serif;font-size:14px;flex:0 0 auto}
+.mini-profile strong{font-size:11px;display:block}.mini-profile small{font-size:9.5px;color:var(--muted)}
+
+main{min-width:0;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:6;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:13px clamp(16px,2.4vw,32px);display:flex;align-items:center;justify-content:space-between;gap:14px}
+.topbar-left{min-width:0}
+.eyebrow{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.page-title{font-family:Georgia,serif;font-size:20px;color:var(--plum);line-height:1.15;margin-top:2px}
+.topbar-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.mobile-brand{display:none;font-family:Georgia,serif;letter-spacing:.14em;color:var(--plum);font-size:15px}
+.content{padding:clamp(16px,2.4vw,30px) clamp(16px,2.4vw,32px) 90px;max-width:1560px;width:100%;margin:0 auto}
+
+/* ---------- Components ---------- */
+.btn{border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:8px 13px;border-radius:99px;font-size:12px;font-weight:650;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:.15s;white-space:nowrap}
+.btn:hover{background:var(--plum-pale);border-color:var(--plum-pale);color:var(--plum)}
+.btn.primary{background:var(--plum);border-color:var(--plum);color:var(--paper)}
+.btn.primary:hover{background:var(--plum-2);border-color:var(--plum-2);color:var(--paper)}
+.btn.soft{background:var(--plum-pale);border-color:var(--plum-pale);color:var(--plum)}
+.btn.ok{background:var(--success-bg);border-color:var(--success-bg);color:var(--success)}
+.btn.warn{background:var(--warning-bg);border-color:var(--warning-bg);color:var(--warning)}
+.btn.bad{background:var(--danger-bg);border-color:var(--danger-bg);color:var(--danger)}
+.btn.ghost{background:transparent}
+.btn.sm{padding:6px 10px;font-size:11px}
+.btn.full{width:100%}
+.icon-btn{height:34px;min-width:34px;padding:0 9px;border-radius:99px;border:1px solid var(--line);background:var(--paper);color:var(--plum);display:grid;place-items:center;font-size:14px}
+.icon-btn:hover{background:var(--plum-pale)}
+.select,.input,.textarea{border:1px solid var(--line);background:var(--paper);border-radius:11px;padding:9px 11px;font-size:12.5px;width:100%}
+.textarea{min-height:84px;resize:vertical;line-height:1.55}
+.seg{display:inline-flex;gap:3px;padding:3px;background:var(--sand);border-radius:99px}
+.seg button{border:0;background:transparent;color:var(--muted);font-size:11.5px;font-weight:650;padding:6px 12px;border-radius:99px}
+.seg button.active{background:var(--paper);color:var(--plum);box-shadow:var(--shadow-sm)}
+
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:17px;box-shadow:var(--shadow-sm)}
+.card-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px}
+.card-head h2{font-family:Georgia,serif;font-size:16px;color:var(--plum);font-weight:400}
+.kicker{font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:minmax(0,1.5fr) minmax(290px,.85fr)}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.stack{display:grid;gap:9px}
+.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.between{justify-content:space-between}
+.muted{color:var(--muted)}.small{font-size:11.5px}.tiny{font-size:10.5px;line-height:1.45}
+.mt{margin-top:14px}.mb{margin-bottom:14px}
+
+.hero{background:linear-gradient(118deg,var(--plum) 0%,var(--plum-2) 58%,#7d6480 100%);color:#fff;border-radius:var(--radius);padding:21px 23px;display:flex;justify-content:space-between;gap:18px;align-items:center;box-shadow:var(--shadow);margin-bottom:14px}
+.hero h1{font-family:Georgia,serif;font-size:clamp(21px,2.4vw,27px);font-weight:400;margin:3px 0 5px}
+.hero p{color:rgba(255,255,255,.78);font-size:12.5px;max-width:560px}
+.hero .kicker{color:rgba(255,255,255,.72)}
+.hero-cycle{text-align:right;flex:0 0 auto}
+.hero-cycle b{display:block;font-family:Georgia,serif;font-size:28px}
+.hero-cycle span{font-size:10px;opacity:.8;letter-spacing:.1em;text-transform:uppercase}
+
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-sm);padding:14px;box-shadow:var(--shadow-sm)}
+.stat b{display:block;font-family:Georgia,serif;font-size:26px;color:var(--plum);line-height:1}
+.stat small{display:block;font-size:10.5px;color:var(--muted);margin-top:6px}
+.stat .foot{font-size:10px;color:var(--muted);margin-top:7px;padding-top:7px;border-top:1px solid var(--line)}
+
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:750;padding:4px 9px;border-radius:99px;white-space:nowrap;background:var(--sand);color:var(--muted)}
+.pill.green{background:var(--success-bg);color:var(--success)}
+.pill.copper{background:var(--warning-bg);color:var(--warning)}
+.pill.red{background:var(--danger-bg);color:var(--danger)}
+.pill.plum{background:var(--plum-pale);color:var(--plum)}
+.pill.ghost{background:transparent;border:1px solid var(--line)}
+.el-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:0 0 auto}
+.notice{border:1px solid var(--line);background:var(--warning-bg);color:var(--warning);padding:11px 13px;border-radius:var(--radius-sm);font-size:11px;line-height:1.5}
+.notice.info{background:var(--plum-pale);color:var(--plum-2);border-color:transparent}
+.empty{padding:26px 16px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:var(--radius-sm);font-size:12px}
+.empty strong{display:block;color:var(--ink);margin-bottom:4px;font-size:13px}
+
+/* session rows */
+.ses{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 13px;background:var(--paper);border:1px solid var(--line);border-left:3px solid var(--el);border-radius:var(--radius-sm);text-align:left;width:100%;transition:.15s}
+.ses:hover{border-color:var(--plum-3);box-shadow:var(--shadow-sm)}
+.ses-time{text-align:center}
+.ses-time b{display:block;font-family:Georgia,serif;font-size:15px;color:var(--plum);line-height:1.1}
+.ses-time small{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.ses-info{min-width:0}
+.ses-info strong{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ses-meta{font-size:10.5px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap;margin-top:3px}
+.ses-end{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.ses.cancel{opacity:.55}
+.ses.cancel .ses-info strong{text-decoration:line-through}
+.ses.block{background:repeating-linear-gradient(135deg,var(--sand),var(--sand) 7px,transparent 7px,transparent 14px)}
+
+/* day grid */
+.day-grid{display:grid;gap:8px;overflow-x:auto;padding-bottom:6px}
+.day-col{min-width:0}
+.col-head{position:sticky;top:0;background:var(--paper);border:1px solid var(--line);border-radius:11px;padding:9px;text-align:center;margin-bottom:7px}
+.col-head strong{display:block;font-size:11.5px;color:var(--plum)}
+.col-head small{font-size:9.5px;color:var(--muted)}
+.slot{border:1px dashed var(--line);background:transparent;border-radius:9px;padding:6px;font-size:10px;color:var(--muted);width:100%;text-align:left;min-height:34px}
+.slot:hover{border-color:var(--plum-3);color:var(--plum);background:var(--plum-pale)}
+.slot-filled{border:1px solid var(--line);border-left:3px solid var(--el);background:var(--paper);border-radius:9px;padding:7px 8px;width:100%;text-align:left;box-shadow:var(--shadow-sm)}
+.slot-filled b{display:block;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot-filled span{font-size:9.5px;color:var(--muted)}
+.week-grid{display:grid;grid-template-columns:repeat(7,minmax(118px,1fr));gap:7px;overflow-x:auto}
+.wday{border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:8px;min-height:140px;display:flex;flex-direction:column;gap:5px}
+.wday.today{border-color:var(--plum);box-shadow:inset 0 3px 0 var(--plum)}
+.wday-num{display:flex;justify-content:space-between;font-size:10px;font-weight:750;color:var(--muted)}
+.wchip{border:0;border-left:3px solid var(--el);background:var(--sand);border-radius:7px;padding:4px 6px;text-align:left;font-size:9.5px;line-height:1.3;width:100%}
+.wchip b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* tables */
+.tbl-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:12px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:9.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:800}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.clickable:hover td{background:var(--plum-pale)}
+
+/* bars & heat */
+.bar-row{display:grid;grid-template-columns:118px 1fr 58px;gap:10px;align-items:center;font-size:11px;margin-bottom:8px}
+.bar-track{height:9px;background:var(--sand);border-radius:99px;overflow:hidden}
+.bar-track span{display:block;height:100%;border-radius:99px;background:var(--plum-3)}
+.bar-val{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.heat{display:grid;gap:3px;font-size:9px;overflow-x:auto}
+.heat-cell{height:22px;border-radius:5px;display:grid;place-items:center;color:var(--plum);font-weight:700;background:var(--sand)}
+.heat-lbl{color:var(--muted);display:grid;place-items:center;font-weight:700}
+
+/* drawer */
+.overlay{position:fixed;inset:0;background:rgba(40,28,42,.46);z-index:40;display:flex;justify-content:flex-end}
+.drawer{height:100%;width:min(600px,100%);background:var(--ivory);padding:20px 22px 40px;overflow-y:auto;box-shadow:-14px 0 44px rgba(0,0,0,.18)}
+.drawer-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
+.drawer h2{font-family:Georgia,serif;font-size:23px;color:var(--plum);font-weight:400;margin:4px 0 6px}
+.field{display:grid;gap:5px;margin-bottom:11px}
+.field label{font-size:10.5px;font-weight:750;color:var(--muted)}
+.field small{font-size:10px;color:var(--muted)}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.fgrid .full{grid-column:1/-1}
+.drawer-actions{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px;margin-top:16px}
+.checkline{display:flex;gap:8px;align-items:flex-start;font-size:11.5px}
+.checkline input{margin-top:2px;accent-color:var(--plum)}
+
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:11px 17px;border-radius:99px;font-size:12px;z-index:70;box-shadow:var(--shadow);max-width:90vw;text-align:center}
+.hidden{display:none!important}
+.swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.swatch i{display:block;height:42px;border-radius:9px;border:1px solid rgba(0,0,0,.08)}
+.swatch small{display:block;font-size:9px;color:var(--muted);margin-top:5px}
+.check-list{display:grid;gap:7px}
+.check-item{display:flex;gap:9px;align-items:flex-start;padding:9px 11px;background:var(--paper);border:1px solid var(--line);border-radius:11px;font-size:11.5px}
+.check-item input{margin-top:2px;accent-color:var(--plum)}
+.check-item.done label{color:var(--muted);text-decoration:line-through}
+.mobile-nav{display:none}
+
+@media(max-width:1180px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g2{grid-template-columns:1fr}.g3{grid-template-columns:1fr 1fr}}
+@media(max-width:860px){
+  .app{display:block}
+  .sidebar{position:fixed;left:0;right:0;bottom:0;top:auto;height:auto;width:100%;flex-direction:row;padding:6px 8px calc(6px + env(safe-area-inset-bottom));gap:0;border-right:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -6px 24px rgba(55,39,55,.14);overflow-x:auto;z-index:30}
+  .brand,.side-label,.sidebar-bottom{display:none}
+  .side-group{flex-direction:row;gap:2px}
+  .nav-item{flex:0 0 72px;min-width:72px;flex-direction:column;gap:3px;font-size:9px;padding:7px 3px;text-align:center;line-height:1.15}
+  .nav-badge{position:absolute;margin:0;transform:translate(22px,-4px)}
+  .mobile-brand{display:block}
+  .page-title{font-size:17px}
+  .content{padding:14px 13px 160px}
+  .g3,.g4{grid-template-columns:1fr 1fr}
+  .hero{padding:17px;flex-direction:column;align-items:flex-start}
+  .hero-cycle{text-align:left}
+  .ses{grid-template-columns:48px minmax(0,1fr);gap:9px}
+  .ses-end{grid-column:2;justify-content:flex-start}
+  .overlay{align-items:flex-end}
+  .drawer{height:94%;width:100%;border-radius:18px 18px 0 0;padding:16px 15px 34px}
+  .fgrid{grid-template-columns:1fr}
+  .fgrid .full{grid-column:auto}
+  .swatches{grid-template-columns:repeat(3,1fr)}
+  .bar-row{grid-template-columns:86px 1fr 46px}
+}
+
+/* ---------- Acceso ---------- */
+.app.oculto{display:none}
+.auth-wrap{min-height:100vh;display:grid;place-items:center;padding:24px}
+.auth-card{width:min(420px,100%);background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow)}
+.auth-mark{width:52px;height:52px;border-radius:50%;background:var(--plum);color:var(--paper);display:grid;place-items:center;font-family:Georgia,serif;font-size:24px;margin-bottom:15px;position:relative;overflow:hidden}
+.auth-mark:after{content:"";position:absolute;width:30px;height:30px;border:1px solid rgba(255,255,255,.5);border-radius:50%;transform:translate(11px,-10px)}
+.auth-card h1{font-family:Georgia,serif;font-weight:400;font-size:25px;color:var(--plum);margin:0 0 6px}
+.auth-card .lead{color:var(--muted);font-size:12.5px;margin-bottom:18px}
+.auth-msg{font-size:11.5px;margin-top:11px;min-height:15px;line-height:1.45}
+.auth-msg.err{color:var(--danger)}
+.auth-msg.ok{color:var(--success)}
+.auth-switch{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted);text-align:center}
+.auth-switch button{border:0;background:transparent;color:var(--plum);font-weight:700;font-size:11.5px;padding:0}
+.cargando{display:grid;place-items:center;min-height:60vh;color:var(--muted);font-size:12.5px}
+.rol-chip{font-size:10px;font-weight:750;padding:5px 10px;border-radius:99px;background:var(--plum-pale);color:var(--plum);white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="authHost"></div>
+<div class="app oculto" id="appShell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">S</div>
+      <div><div class="brand-word">SOLÜA</div><div class="brand-sub">Studio · Operación</div></div>
+    </div>
+    <div id="nav"></div>
+    <div class="sidebar-bottom">
+      <div class="mini-profile">
+        <div class="avatar" id="avatar">F</div>
+        <div><strong id="profName">Fernanda</strong><small id="profRole">Dirección</small></div>
+      </div>
+      <button class="btn sm full ghost" data-act="theme" id="themeBtn">☾ Modo noche</button>
+      <button class="btn sm full ghost" data-act="salir">Cerrar sesión</button>
+    </div>
+  </aside>
+  <main>
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="mobile-brand">SOLÜA</div>
+        <div class="eyebrow" id="crumb">SOLÜA STUDIO</div>
+        <div class="page-title" id="pageTitle">Hoy en el estudio</div>
+      </div>
+      <div class="topbar-right">
+        <span class="rol-chip" id="rolChip">—</span>
+        <button class="icon-btn" data-act="recargar" title="Actualizar datos" aria-label="Actualizar datos">↻</button>
+        <button class="icon-btn" id="btnNueva" data-act="newSession" title="Nueva sesión" aria-label="Nueva sesión">＋</button>
+      </div>
+    </header>
+    <div class="content" id="main"></div>
+  </main>
+</div>
+<div id="drawerHost"></div>
+<div id="toastHost"></div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
+window.sb = createClient(
+  'https://dkrnhmcqeftdszomayfx.supabase.co',
+  'sb_publishable_4CERJYcK9dmOuunEHwL-9g_jHDqc2qU',
+  { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }
+);
+window.dispatchEvent(new Event('sb-listo'));
+</script>
+
+<script>
+/* ============================================================
+   SOLÜA Studio · v2
+   Portal interno de operación · datos en Supabase.
+   Acceso con cuenta propia; los permisos los aplica el servidor.
+   ============================================================ */
+const $  = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = p => p + '-' + Math.random().toString(36).slice(2,7).toUpperCase();
+const isoOf = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const today = () => isoOf(new Date());
+const dObj  = s => new Date(s + 'T12:00:00');
+const addDays = (s,n) => { const d = dObj(s); d.setDate(d.getDate()+n); return isoOf(d); };
+const diffDays = (a,b) => Math.round((dObj(a)-dObj(b))/86400000);
+const t2m = t => { const [h,m] = String(t).split(':').map(Number); return h*60 + (m||0); };
+const m2t = m => `${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
+const money = n => '$' + Number(n||0).toLocaleString('es-MX', {maximumFractionDigits:0});
+const fmtLong  = s => new Intl.DateTimeFormat('es-MX',{weekday:'long',day:'numeric',month:'long'}).format(dObj(s));
+const fmtShort = s => new Intl.DateTimeFormat('es-MX',{day:'numeric',month:'short'}).format(dObj(s)).replace('.','');
+const dowShort = s => new Intl.DateTimeFormat('es-MX',{weekday:'short'}).format(dObj(s)).replace('.','').toUpperCase();
+const cap = s => String(s||'').charAt(0).toUpperCase() + String(s||'').slice(1);
+const nowMin = () => { const d = new Date(); return d.getHours()*60 + d.getMinutes(); };
+const monday = s => { const d = dObj(s); const n = (d.getDay()+6)%7; return addDays(s,-n); };
+const sum = (a,f) => a.reduce((t,x)=>t+(f?f(x):x),0);
+
+/* ---------- Catálogo fijo ---------- */
+const ELEMENTS = {
+  tierra:{label:'Tierra', glyph:'▲', color:'var(--el-tierra)', note:'Sostener · fuerza · raíz'},
+  agua:  {label:'Agua',   glyph:'〰', color:'var(--el-agua)',   note:'Fluidez · movilidad · continuidad'},
+  aire:  {label:'Aire',   glyph:'◌', color:'var(--el-aire)',   note:'Respiración · expansión · espacio'},
+  fuego: {label:'Fuego',  glyph:'✦', color:'var(--el-fuego)',  note:'Energía · transformación · impulso'}
+};
+const STATUS = {
+  reservada:  {label:'Reservada',  pill:'plum'},
+  confirmada: {label:'Confirmada', pill:'green'},
+  asistio:    {label:'Asistió',    pill:'green'},
+  no_asistio: {label:'No asistió', pill:'red'},
+  cancelada:  {label:'Cancelada',  pill:'red'},
+  bloqueo:    {label:'Bloqueo',    pill:'ghost'}
+};
+const ROLES = {
+  owner:      {label:'Fernanda · Dirección', short:'Dirección',  name:'Fernanda'},
+  recepcion:  {label:'Recepción',            short:'Recepción',  name:'Recepción'},
+  instructor: {label:'Instructora',          short:'Instructora', name:'Mariana Ríos'}
+};
+const VIEWS = {
+  hoy:        {title:'Hoy en el estudio',    crumb:'OPERACIÓN DEL DÍA',   ico:'☀', group:'principal', roles:['owner','recepcion','instructor']},
+  agenda:     {title:'Agenda',               crumb:'RESERVAS Y HORARIOS', ico:'▦', group:'principal', roles:['owner','recepcion','instructor']},
+  clientes:   {title:'Clientes',             crumb:'COMUNIDAD SOLÜA',     ico:'◉', group:'principal', roles:['owner','recepcion','instructor']},
+  planes:     {title:'Planes y pagos',       crumb:'INGRESOS',            ico:'◇', group:'principal', roles:['owner','recepcion']},
+  ocupacion:  {title:'Ocupación y resultados',crumb:'MEDICIÓN',           ico:'◴', group:'principal', roles:['owner']},
+  interesados:{title:'Interesados',          crumb:'PRIMER CONTACTO',     ico:'✧', group:'mas',       roles:['owner','recepcion']},
+  servicios:  {title:'Servicios y espacios', crumb:'CONFIGURACIÓN',       ico:'◈', group:'mas',       roles:['owner']},
+  equipo:     {title:'Equipo',               crumb:'CONFIGURACIÓN',       ico:'♟', group:'mas',       roles:['owner']},
+  politica:   {title:'Política y marca',     crumb:'REGLAS DEL ESTUDIO',  ico:'§', group:'mas',       roles:['owner','recepcion','instructor']},
+  datos:      {title:'Datos y respaldo',     crumb:'ENTORNO DE PRUEBA',   ico:'⛁', group:'mas',       roles:['owner']}
+};
+
+/* ---------- Conexión y estado ---------- */
+const ROL_MAP = {direccion:'owner', recepcion:'recepcion', instructor:'instructor', externo:'externo'};
+const ROL_DB  = {owner:'direccion', recepcion:'recepcion', instructor:'instructor', externo:'externo'};
+const hhmm = t => String(t || '').slice(0,5);
+
+let sesionUsuario = null, perfil = null;
+let state = estadoVacio();
+let view = 'hoy';
+let agendaDate = today(), agendaMode = 'dia';
+let clientSearch = '', clientFilter = 'activo', sesFilter = 'Todas', salesRange = 'mes', leadFilter = 'Todos';
+let openClientId = null;
+
+function estadoVacio(){
+  let tema = 'light';
+  try{ tema = localStorage.getItem('solua_tema') || 'light'; }catch(e){}
+  return {
+    role:'instructor', theme:tema,
+    settings:{ studioName:'SOLÜA', descriptor:'Movement Studio', city:'Monterrey',
+      openFrom:'06:00', openTo:'21:00', slotMin:60, closedDays:[],
+      cancelHours:24, lateToleranceMin:10, creditOnEarlyCancel:'devolver',
+      policyText:'', waitlistText:'', earlyCancelText:'' },
+    resources:[], staff:[], services:[], packages:[], clients:[], sales:[],
+    moves:[], sessions:[], leads:[], waitlist:[], decisions:[], log:[]
+  };
+}
+
+// El tema es la única preferencia que vive en el navegador; todo lo demás
+// está en Supabase. save() se conserva porque varias acciones lo invocan.
+function save(){ try{ localStorage.setItem('solua_tema', state.theme); }catch(e){} }
+
+// La bitácora la escriben las funciones del servidor, no el navegador.
+function logit(){}
+
+function errorLegible(e){
+  if(!e) return 'Ocurrió un error inesperado.';
+  const m = String(e.message || e);
+  if(e.code === '23P01' || /exclusion|empalme/i.test(m))
+    return 'Ese horario ya está ocupado. Elige otro espacio u hora.';
+  if(e.code === '42501' || /permission denied|row-level/i.test(m))
+    return 'Tu perfil no tiene permiso para hacer ese cambio.';
+  if(/Failed to fetch|NetworkError/i.test(m))
+    return 'No hay conexión con el servidor. Revisa tu internet.';
+  return m;
+}
+
+async function cargar(){
+  const r = await Promise.all([
+    sb.from('ajustes').select('*').limit(1),
+    sb.from('espacios').select('*').order('orden'),
+    sb.from('servicios').select('*').order('nombre'),
+    sb.from('paquetes').select('*').order('sesiones'),
+    sb.from('perfiles').select('*').order('nombre'),
+    sb.from('clientes').select('*').order('nombre'),
+    sb.from('ventas').select('*').order('fecha', {ascending:false}),
+    sb.from('movimientos').select('*').order('creado_en', {ascending:false}).limit(400),
+    sb.from('sesiones').select('*, sesion_clientes(cliente_id, consumido)').order('fecha').order('hora'),
+    sb.from('interesados').select('*').order('fecha', {ascending:false}),
+    sb.from('lista_espera').select('*').order('fecha'),
+    sb.from('decisiones').select('*').order('orden'),
+    sb.from('bitacora').select('*').order('ts', {ascending:false}).limit(50)
+  ]);
+
+  const fallo = r.find(x => x.error);
+  if(fallo) console.warn('SOLÜA · carga parcial:', fallo.error);
+
+  const [aj, esp, srv, pq, per, cl, ve, mo, se, le, we, de, bi] = r.map(x => x.data || []);
+  const a = aj[0] || {};
+
+  if(a.texto_politica) state.settings = {
+    studioName:a.nombre_estudio, descriptor:a.descriptor, city:a.ciudad,
+    openFrom:hhmm(a.abre), openTo:hhmm(a.cierra), slotMin:a.bloque_min,
+    closedDays:a.dias_cerrados || [],
+    cancelHours:a.horas_cancelacion, lateToleranceMin:a.tolerancia_min,
+    creditOnEarlyCancel:a.credito_cancel_previa,
+    policyText:a.texto_politica, waitlistText:a.texto_espera, earlyCancelText:a.texto_cancel_previa
+  };
+
+  state.resources = esp.map(x => ({id:x.id, name:x.nombre, type:x.tipo, capacity:x.capacidad, active:x.activo, note:x.nota || '', orden:x.orden}));
+  state.services  = srv.map(x => ({id:x.id, name:x.nombre, duration:x.duracion_min, capacity:x.capacidad, price:Number(x.precio), element:x.elemento, resType:x.tipo_espacio, active:x.activo, note:x.nota || ''}));
+  state.packages  = pq.map(x => ({id:x.id, name:x.nombre, credits:x.sesiones, validityDays:x.vigencia_dias, price:Number(x.precio), kind:x.tipo, active:x.activo, note:x.nota || ''}));
+  state.staff     = per.map(x => ({id:x.id, name:x.nombre, role:ROL_MAP[x.rol] || x.rol, phone:x.telefono || '', active:x.activo, services:[], note:''}));
+  state.clients   = cl.map(x => ({id:x.id, name:x.nombre, phone:x.telefono || '', email:x.email || '', since:x.desde, experience:x.experiencia || '', health:x.salud || '', note:x.nota || '', status:x.estado}));
+  state.sales     = ve.map(x => ({id:x.id, clientId:x.cliente_id, packageId:x.paquete_id, date:x.fecha, amount:Number(x.monto), method:x.metodo, credits:x.sesiones, remaining:x.restantes, expires:x.vence, note:x.nota || ''}));
+  state.moves     = mo.map(x => ({id:x.id, date:x.fecha, clientId:x.cliente_id, saleId:x.venta_id, sessionId:x.sesion_id, type:x.tipo, qty:x.cantidad, desc:x.descripcion || '', offPackage:x.sin_paquete}));
+  state.sessions  = se.map(x => ({
+    id:x.id, date:x.fecha, time:hhmm(x.hora), duration:x.duracion_min,
+    serviceId:x.servicio_id, resourceId:x.espacio_id, staffId:x.instructor_id,
+    status:x.estado, note:x.nota || '',
+    clientIds:(x.sesion_clientes || []).map(s => s.cliente_id),
+    consumed:(x.sesion_clientes || []).filter(s => s.consumido).map(s => s.cliente_id)
+  }));
+  state.leads     = le.map(x => ({id:x.id, name:x.nombre, phone:x.telefono || '', source:x.origen, interest:x.interes || '', status:x.estado, date:x.fecha, note:x.nota || ''}));
+  state.waitlist  = we.map(x => ({id:x.id, clientId:x.cliente_id, date:x.fecha, time:hhmm(x.hora), note:x.nota || '', notified:x.avisado}));
+  state.decisions = de.map(x => ({id:x.id, text:x.texto, done:x.hecho, orden:x.orden}));
+  state.log       = bi.map(x => ({id:x.id, ts:x.ts, who:x.nombre || 'Equipo', action:x.accion}));
+
+  if(perfil) state.role = ROL_MAP[perfil.rol] || 'instructor';
+}
+
+// Guarda, recarga y vuelve a dibujar. Devuelve false si algo falló.
+async function aplicar(promesa, mensaje){
+  try{
+    const res = await promesa;
+    if(res && res.error) throw res.error;
+    await cargar();
+    closeDrawer(); render();
+    if(mensaje) toast(mensaje);
+    return true;
+  }catch(e){
+    toast(errorLegible(e));
+    return false;
+  }
+}
+
+/* ---------- Búsquedas ---------- */
+const svc   = id => state.services.find(x=>x.id===id)  || {name:'Servicio', duration:60, element:'agua', capacity:1, price:0};
+const res   = id => state.resources.find(x=>x.id===id) || {name:'Sin espacio', type:'piso'};
+const stf   = id => state.staff.find(x=>x.id===id)     || {name:'Sin asignar'};
+const cli   = id => state.clients.find(x=>x.id===id)   || {name:'Sin cliente'};
+const pack  = id => state.packages.find(x=>x.id===id)  || {name:'Paquete'};
+const elOf  = s => ELEMENTS[svc(s.serviceId).element] || ELEMENTS.agua;
+const cycleOf = t => t2m(t) < 14*60 ? 'sol' : 'luna';
+const endMin  = s => t2m(s.time) + (s.duration || svc(s.serviceId).duration || 60);
+const live    = s => s.status !== 'cancelada';
+const future  = s => s.date > today() || (s.date === today() && endMin(s) >= nowMin());
+
+/* ---------- Créditos ---------- */
+function activeSales(clientId){
+  return state.sales
+    .filter(v => v.clientId===clientId && v.remaining>0 && v.expires>=today())
+    .sort((a,b)=>a.expires.localeCompare(b.expires));
+}
+function creditsOf(clientId){ return sum(activeSales(clientId), v=>v.remaining); }
+function holdsOf(clientId){
+  return state.sessions.filter(s => live(s) && s.status!=='bloqueo' && future(s)
+    && (s.clientIds||[]).includes(clientId)
+    && !(s.consumed||[]).includes(clientId)).length;
+}
+function freeCreditsOf(clientId){ return creditsOf(clientId) - holdsOf(clientId); }
+// El consumo y la devolución de sesiones los hace el servidor,
+// dentro de registrar_estado_sesion(), para que nunca queden a medias.
+
+function hoursUntil(s){
+  const start = new Date(s.date + 'T' + s.time + ':00');
+  return (start - new Date()) / 3600000;
+}
+function canChange(s){ return hoursUntil(s) >= state.settings.cancelHours; }
+
+/* ---------- Conflictos ---------- */
+function overlap(a,b){
+  return a.date===b.date && t2m(a.time) < endMin(b) && t2m(b.time) < endMin(a);
+}
+function conflictsFor(cand){
+  const out = [];
+  state.sessions.forEach(x => {
+    if(x.id===cand.id || !live(x) || !overlap(x,cand)) return;
+    if(x.resourceId===cand.resourceId) out.push({kind:'espacio', s:x});
+    else if(cand.staffId && x.staffId===cand.staffId) out.push({kind:'instructora', s:x});
+  });
+  (cand.clientIds||[]).forEach(cid => {
+    state.sessions.forEach(x => {
+      if(x.id===cand.id || !live(x) || !overlap(x,cand)) return;
+      if((x.clientIds||[]).includes(cid)) out.push({kind:'cliente', s:x, clientId:cid});
+    });
+  });
+  return out;
+}
+
+/* ---------- Horarios ---------- */
+function slots(){
+  const out = [], step = state.settings.slotMin;
+  for(let m = t2m(state.settings.openFrom); m + step <= t2m(state.settings.openTo); m += step) out.push(m2t(m));
+  return out;
+}
+const isClosed = d => (state.settings.closedDays||[]).includes(dObj(d).getDay());
+
+/* ============================================================
+   UI base
+   ============================================================ */
+function toast(msg){
+  const host = $('#toastHost');
+  host.innerHTML = `<div class="toast">${esc(msg)}</div>`;
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=>{ host.innerHTML=''; }, 3600);
+}
+function closeDrawer(){ $('#drawerHost').innerHTML=''; }
+function openDrawer({eyebrow='', title='', desc='', body='', actions=''}){
+  $('#drawerHost').innerHTML = `
+    <div class="overlay" data-act="closeDrawerBg">
+      <aside class="drawer" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+        <div class="drawer-top">
+          <div><div class="kicker">${esc(eyebrow)}</div><h2>${esc(title)}</h2>${desc?`<p class="small muted">${desc}</p>`:''}</div>
+          <button class="icon-btn" data-act="closeDrawer" aria-label="Cerrar">✕</button>
+        </div>
+        ${body}
+        ${actions?`<div class="drawer-actions">${actions}</div>`:''}
+      </aside>
+    </div>`;
+}
+function statusPill(s){
+  const st = STATUS[s.status] || STATUS.reservada;
+  return `<span class="pill ${st.pill}">${st.label}</span>`;
+}
+function elDot(s){ const e = elOf(s); return `<span class="el-dot" style="background:${e.color}" title="${e.label}"></span>`; }
+function sessionTitle(s){
+  if(s.status==='bloqueo') return 'Bloqueo · ' + (s.note || 'Espacio no disponible');
+  const names = (s.clientIds||[]).map(id=>cli(id).name);
+  const base = svc(s.serviceId).name;
+  const quien = names.length > 2 ? `${names.slice(0,-1).join(', ')} y ${names[names.length-1]}`
+              : names.join(' y ');
+  return names.length ? `${base} · ${quien}` : `${base} · sin inscritos`;
+}
+function sessionRow(s, opts={}){
+  const d = svc(s.serviceId).duration;
+  const cyc = cycleOf(s.time)==='sol' ? '☀' : '☾';
+  return `<button class="ses ${s.status==='cancelada'?'cancel':''} ${s.status==='bloqueo'?'block':''}" style="--el:${elOf(s).color}" data-act="editSession" data-id="${s.id}">
+    <span class="ses-time"><b>${esc(s.time)}</b><small>${cyc} ${d}′</small></span>
+    <span class="ses-info">
+      <strong>${esc(sessionTitle(s))}</strong>
+      <span class="ses-meta">${elDot(s)} ${esc(res(s.resourceId).name)} · ${esc(stf(s.staffId).name)}${opts.showDate?` · ${esc(fmtShort(s.date))}`:''}${s.note&&s.status!=='bloqueo'?` · ${esc(s.note)}`:''}</span>
+    </span>
+    <span class="ses-end">${statusPill(s)}</span>
+  </button>`;
+}
+function renderNav(){
+  const role = state.role;
+  const groups = {principal:'Operación', mas:'Más herramientas'};
+  let html = '';
+  Object.entries(groups).forEach(([g,label])=>{
+    const items = Object.entries(VIEWS).filter(([k,v])=>v.group===g && v.roles.includes(role));
+    if(!items.length) return;
+    html += `<div class="side-group"><div class="side-label">${label}</div>` + items.map(([k,v])=>{
+      const badge = k==='hoy' ? pendingToday() : (k==='interesados' ? state.leads.filter(l=>l.status==='nuevo').length : 0);
+      return `<button class="nav-item ${view===k?'active':''}" data-act="nav" data-view="${k}">
+        <span class="nav-ico">${v.ico}</span><span>${esc(v.title)}</span>${badge?`<span class="nav-badge">${badge}</span>`:''}
+      </button>`;
+    }).join('') + `</div>`;
+  });
+  $('#nav').innerHTML = html;
+  const nombre = perfil ? perfil.nombre : '—';
+  const etiqueta = ETIQUETA_ROL[role] || role;
+  $('#rolChip').textContent = etiqueta;
+  $('#btnNueva').style.display = role === 'instructor' ? 'none' : '';
+  $('#profName').textContent = nombre;
+  $('#profRole').textContent = etiqueta;
+  $('#avatar').textContent = (nombre || '?').charAt(0).toUpperCase();
+  $('#themeBtn').textContent = state.theme==='dark' ? '☀ Modo día' : '☾ Modo noche';
+}
+const ETIQUETA_ROL = {owner:'Dirección', recepcion:'Recepción', instructor:'Instructora', externo:'Externo'};
+function pendingToday(){
+  return state.sessions.filter(s=>s.date===today() && ['reservada','confirmada'].includes(s.status) && endMin(s) < nowMin()).length;
+}
+
+/* ============================================================
+   Vistas
+   ============================================================ */
+function render(){
+  if(!VIEWS[view] || !VIEWS[view].roles.includes(state.role)) view = 'hoy';
+  document.documentElement.setAttribute('data-theme', state.theme);
+  renderNav();
+  $('#crumb').textContent = VIEWS[view].crumb;
+  $('#pageTitle').textContent = VIEWS[view].title;
+  const fn = ({hoy:vHoy, agenda:vAgenda, clientes:vClientes, planes:vPlanes, ocupacion:vOcupacion,
+               interesados:vInteresados, servicios:vServicios, equipo:vEquipo, politica:vPolitica, datos:vDatos})[view];
+  $('#main').innerHTML = fn();
+  window.scrollTo({top:0});
+}
+
+/* ---------- HOY ---------- */
+function vHoy(){
+  const T = today();
+  const mine = state.role==='instructor' ? (s=>s.staffId==='S2') : (()=>true);
+  const all = state.sessions.filter(s=>s.date===T && mine(s)).sort((a,b)=>t2m(a.time)-t2m(b.time));
+  const activas = all.filter(s=>live(s) && s.status!=='bloqueo');
+  const porCerrar = all.filter(s=>['reservada','confirmada'].includes(s.status) && endMin(s) < nowMin());
+  const proximas = all.filter(s=>['reservada','confirmada'].includes(s.status) && endMin(s) >= nowMin());
+  const cycle = nowMin() < 14*60 ? 'sol' : 'luna';
+  const ingresosHoy = sum(state.sales.filter(v=>v.date===T), v=>v.amount);
+  const gyro = state.resources.filter(r=>r.active && r.type==='gyrotonic');
+  const capacidadDia = gyro.length * slots().length;
+  const usadas = activas.filter(s=>res(s.resourceId).type==='gyrotonic').length;
+  const ocup = capacidadDia ? Math.round(usadas/capacidadDia*100) : 0;
+
+  const alerts = [];
+  state.clients.filter(c=>c.status==='activo').forEach(c=>{
+    const cr = creditsOf(c.id);
+    const sale = activeSales(c.id)[0];
+    if(sale && diffDays(sale.expires,T) <= 5 && diffDays(sale.expires,T) >= 0)
+      alerts.push({t:'copper', txt:`${c.name}: su ${pack(sale.packageId).name} vence el ${fmtShort(sale.expires)} (${diffDays(sale.expires,T)} días).`, act:`data-act="openClient" data-id="${c.id}"`});
+    if(cr===0 && state.sessions.some(s=>live(s)&&future(s)&&(s.clientIds||[]).includes(c.id)))
+      alerts.push({t:'red', txt:`${c.name} tiene sesión agendada y no tiene sesiones disponibles.`, act:`data-act="openClient" data-id="${c.id}"`});
+    else if(cr>0 && cr<=1)
+      alerts.push({t:'copper', txt:`${c.name}: le queda ${cr} sesión disponible.`, act:`data-act="openClient" data-id="${c.id}"`});
+  });
+  state.leads.filter(l=>l.status==='nuevo').forEach(l=>
+    alerts.push({t:'plum', txt:`Interesada sin contactar: ${l.name} (${l.source}).`, act:`data-act="nav" data-view="interesados"`}));
+  state.waitlist.filter(w=>!w.notified).forEach(w=>
+    alerts.push({t:'plum', txt:`${cli(w.clientId).name} está en lista de espera para ${fmtShort(w.date)} ${w.time}.`, act:`data-act="nav" data-view="agenda"`}));
+
+  return `
+  <section class="hero">
+    <div>
+      <div class="kicker">${esc(cap(fmtLong(T)))}</div>
+      <h1>${state.role==='instructor'?'Tu día en SOLÜA':'Hoy en el estudio'}</h1>
+      <p>${activas.length} ${activas.length===1?'sesión':'sesiones'} en agenda · ${proximas.length} por venir${porCerrar.length?` · ${porCerrar.length} por registrar asistencia`:''}</p>
+    </div>
+    <div class="hero-cycle">
+      <b>${cycle==='sol'?'☀':'☾'}</b>
+      <span>${cycle==='sol'?'Ciclo sol':'Ciclo luna'}</span>
+    </div>
+  </section>
+
+  <div class="grid g4 mb">
+    <div class="stat"><b>${activas.length}</b><small>Sesiones de hoy</small><div class="foot">${all.filter(s=>s.status==='asistio').length} con asistencia registrada</div></div>
+    <div class="stat"><b>${ocup}%</b><small>Ocupación de máquinas</small><div class="foot">${usadas} de ${capacidadDia} espacios del día</div></div>
+    <div class="stat"><b>${state.clients.filter(c=>c.status==='activo'&&creditsOf(c.id)>0).length}</b><small>Clientes con sesiones vigentes</small><div class="foot">${state.clients.filter(c=>c.status==='activo').length} clientes activos</div></div>
+    ${state.role==='instructor'
+      ? `<div class="stat"><b>${state.sessions.filter(s=>s.staffId==='S2'&&live(s)&&s.date>=monday(T)&&s.date<=addDays(monday(T),6)).length}</b><small>Tus sesiones esta semana</small><div class="foot">Desde el ${esc(fmtShort(monday(T)))}</div></div>`
+      : `<div class="stat"><b>${money(ingresosHoy)}</b><small>Cobrado hoy</small><div class="foot">${state.sales.filter(v=>v.date===T).length} ventas registradas</div></div>`}
+  </div>
+
+  <div class="grid g2">
+    <div class="stack">
+      ${porCerrar.length ? `<div class="card">
+        <div class="card-head"><div><div class="kicker">Requiere tu registro</div><h2>Sesiones por cerrar</h2></div></div>
+        <p class="tiny muted mb">Registra qué pasó con cada sesión que ya terminó. La asistencia y la inasistencia descuentan una sesión del paquete; así el saldo del cliente en My SOLÜA siempre coincide.</p>
+        <div class="stack">${porCerrar.map(s=>`
+          <div class="ses" style="--el:${elOf(s).color}">
+            <span class="ses-time"><b>${esc(s.time)}</b><small>${svc(s.serviceId).duration}′</small></span>
+            <span class="ses-info"><strong>${esc(sessionTitle(s))}</strong>
+              <span class="ses-meta">${esc(res(s.resourceId).name)} · ${esc(stf(s.staffId).name)}</span></span>
+            <span class="ses-end">
+              <button class="btn sm ok" data-act="setStatus" data-id="${s.id}" data-st="asistio">Asistió</button>
+              <button class="btn sm bad" data-act="setStatus" data-id="${s.id}" data-st="no_asistio">No asistió</button>
+              <button class="btn sm ghost" data-act="editSession" data-id="${s.id}">Abrir</button>
+            </span>
+          </div>`).join('')}</div>
+      </div>` : ''}
+
+      <div class="card">
+        <div class="card-head">
+          <div><div class="kicker">Agenda del día</div><h2>${esc(cap(fmtLong(T)))}</h2></div>
+          <div class="row">
+            <button class="btn sm" data-act="nav" data-view="agenda">Ver agenda completa</button>
+            ${state.role!=='instructor'?`<button class="btn sm primary" data-act="newSession" data-date="${T}">＋ Sesión</button>`:''}
+          </div>
+        </div>
+        ${all.length ? `<div class="stack">${all.map(s=>sessionRow(s)).join('')}</div>`
+          : `<div class="empty"><strong>Sin sesiones para hoy</strong>${isClosed(T)?'El estudio está marcado como cerrado este día.':'Agenda la primera sesión del día.'}</div>`}
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="card">
+        <div class="card-head"><div><div class="kicker">Pendientes</div><h2>Lo que necesita atención</h2></div></div>
+        ${alerts.length ? `<div class="stack">${alerts.slice(0,9).map(a=>`
+          <button class="ses" style="--el:var(--${a.t==='red'?'danger':a.t==='copper'?'copper':'plum-3'})" ${a.act}>
+            <span class="ses-time"><b>${a.t==='red'?'!':a.t==='copper'?'◷':'✧'}</b></span>
+            <span class="ses-info"><strong style="white-space:normal">${esc(a.txt)}</strong></span>
+            <span class="ses-end"><span class="pill ghost">Abrir</span></span>
+          </button>`).join('')}</div>`
+          : `<div class="empty"><strong>Todo en orden</strong>No hay vencimientos ni avisos pendientes.</div>`}
+      </div>
+
+      ${state.role!=='instructor' ? `<div class="card">
+        <div class="card-head"><div><div class="kicker">Acciones rápidas</div><h2>Atajos</h2></div></div>
+        <div class="stack">
+          <button class="btn full soft" data-act="newSession" data-date="${T}">＋ Agendar sesión</button>
+          <button class="btn full soft" data-act="newClient">＋ Nuevo cliente</button>
+          <button class="btn full soft" data-act="sellPackage">＋ Vender paquete</button>
+          <button class="btn full soft" data-act="newLead">＋ Registrar interesada</button>
+        </div>
+      </div>` : ''}
+
+      <div class="card">
+        <div class="card-head"><div><div class="kicker">Recordatorio</div><h2>Política vigente</h2></div></div>
+        <p class="tiny muted">${esc(state.settings.policyText)}</p>
+        <button class="btn sm mt" data-act="nav" data-view="politica">Ver política completa</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---------- AGENDA ---------- */
+function vAgenda(){
+  const head = `
+  <div class="row between mb">
+    <div class="row">
+      <div class="seg">
+        <button class="${agendaMode==='dia'?'active':''}" data-act="agendaMode" data-m="dia">Día</button>
+        <button class="${agendaMode==='semana'?'active':''}" data-act="agendaMode" data-m="semana">Semana</button>
+      </div>
+      <button class="icon-btn" data-act="agendaMove" data-n="-1" aria-label="Anterior">‹</button>
+      <button class="btn sm" data-act="agendaToday">Hoy</button>
+      <button class="icon-btn" data-act="agendaMove" data-n="1" aria-label="Siguiente">›</button>
+      <strong class="serif" style="font-size:15px;color:var(--plum)">${agendaMode==='dia'?esc(cap(fmtLong(agendaDate))):`Semana del ${esc(fmtShort(monday(agendaDate)))} al ${esc(fmtShort(addDays(monday(agendaDate),6)))}`}</strong>
+    </div>
+    <div class="row">
+      ${state.role!=='instructor'?`<button class="btn sm" data-act="newSession" data-date="${agendaDate}" data-block="1">＋ Bloqueo</button>
+      <button class="btn sm primary" data-act="newSession" data-date="${agendaDate}">＋ Nueva sesión</button>`:''}
+    </div>
+  </div>`;
+
+  if(agendaMode==='semana'){
+    const start = monday(agendaDate);
+    const days = Array.from({length:7},(_,i)=>addDays(start,i));
+    return head + `<div class="card"><div class="week-grid">${days.map(d=>{
+      const ss = state.sessions.filter(s=>s.date===d && (state.role!=='instructor'||s.staffId==='S2')).sort((a,b)=>t2m(a.time)-t2m(b.time));
+      return `<div class="wday ${d===today()?'today':''}">
+        <div class="wday-num"><span>${dowShort(d)} ${dObj(d).getDate()}</span><span>${ss.filter(live).length||''}</span></div>
+        ${isClosed(d)?`<span class="tiny muted">Cerrado</span>`:''}
+        ${ss.map(s=>`<button class="wchip" style="--el:${elOf(s).color}" data-act="editSession" data-id="${s.id}">
+          <b>${esc(s.time)} · ${esc((s.clientIds||[]).map(c=>cli(c).name.split(' ')[0]).join(', ') || (s.status==='bloqueo'?'Bloqueo':'Abierta'))}</b>
+          <span>${esc(res(s.resourceId).name)}</span></button>`).join('')}
+        ${state.role!=='instructor'?`<button class="slot" style="margin-top:auto" data-act="newSession" data-date="${d}">＋</button>`:''}
+      </div>`;
+    }).join('')}</div></div>
+    <p class="tiny muted mt">Cada color de borde indica el elemento del servicio: ${Object.values(ELEMENTS).map(e=>`<span class="el-dot" style="background:${e.color}"></span> ${e.label}`).join(' · ')}</p>`;
+  }
+
+  const activeRes = state.resources.filter(r=>r.active);
+  const rows = slots();
+  return head + `
+  ${isClosed(agendaDate)?`<div class="notice mb">Este día está marcado como cerrado en la configuración del estudio. Puedes agendar de todas formas si es una excepción.</div>`:''}
+  <div class="card">
+    <div class="day-grid" style="grid-template-columns:62px repeat(${activeRes.length},minmax(150px,1fr))">
+      <div><div class="col-head"><strong>Hora</strong><small>${state.settings.slotMin}′</small></div>
+        ${rows.map(t=>`<div class="slot" style="pointer-events:none;border:0;padding-top:9px"><strong style="color:var(--plum)">${t}</strong> ${t2m(t)<14*60?'☀':'☾'}</div>`).join('')}
+      </div>
+      ${activeRes.map(r=>`<div class="day-col">
+        <div class="col-head"><strong>${esc(r.name)}</strong><small>${esc(cap(r.type))} · cap. ${r.capacity}</small></div>
+        ${rows.map(t=>{
+          const s = state.sessions.find(x=>x.date===agendaDate && x.resourceId===r.id && live(x) && t2m(x.time)<=t2m(t) && endMin(x)>t2m(t));
+          if(s){
+            if(t2m(s.time) !== t2m(t)) return `<div style="height:0"></div>`;
+            return `<button class="slot-filled" style="--el:${elOf(s).color};min-height:${Math.max(34, Math.round(svc(s.serviceId).duration/state.settings.slotMin*34))}px" data-act="editSession" data-id="${s.id}">
+              <b>${esc(s.status==='bloqueo'?'Bloqueo':((s.clientIds||[]).map(c=>cli(c).name).join(', ')||'Clase abierta'))}</b>
+              <span>${esc(svc(s.serviceId).name.replace('Gyrotonic · ',''))} · ${STATUS[s.status].label}</span>
+            </button>`;
+          }
+          return `<button class="slot" data-act="newSession" data-date="${agendaDate}" data-time="${t}" data-res="${r.id}">＋ ${t}</button>`;
+        }).join('')}
+      </div>`).join('')}
+    </div>
+  </div>
+  ${state.waitlist.filter(w=>w.date===agendaDate).length?`<div class="card mt">
+    <div class="card-head"><div><div class="kicker">Lista de espera</div><h2>Para este día</h2></div></div>
+    <div class="stack">${state.waitlist.filter(w=>w.date===agendaDate).map(w=>`
+      <div class="ses" style="--el:var(--plum-3)">
+        <span class="ses-time"><b>${esc(w.time)}</b></span>
+        <span class="ses-info"><strong>${esc(cli(w.clientId).name)}</strong><span class="ses-meta">${esc(w.note||'Sin nota')}</span></span>
+        <span class="ses-end">${w.notified?`<span class="pill green">Avisada</span>`:`<button class="btn sm" data-act="notifyWait" data-id="${w.id}">Avisar</button>`}
+          <button class="btn sm ghost" data-act="dropWait" data-id="${w.id}">Quitar</button></span>
+      </div>`).join('')}</div>
+  </div>`:''}
+  <p class="tiny muted mt">Toca un espacio libre para agendar ahí. El portal no permite dos sesiones en la misma máquina ni con la misma instructora a la misma hora.</p>`;
+}
+
+/* ---------- CLIENTES ---------- */
+function vClientes(){
+  const q = clientSearch.toLowerCase();
+  const list = state.clients
+    .filter(c => clientFilter==='todos' || c.status===clientFilter)
+    .filter(c => !q || (c.name+c.phone+c.email).toLowerCase().includes(q))
+    .sort((a,b)=>a.name.localeCompare(b.name));
+  return `
+  <div class="row between mb">
+    <div class="row">
+      <input class="input" style="width:min(290px,100%)" id="cliSearch" placeholder="Buscar por nombre, teléfono o correo" value="${esc(clientSearch)}" />
+      <div class="seg">
+        ${[['activo','Activos'],['inactivo','En pausa'],['todos','Todos']].map(([k,l])=>`<button class="${clientFilter===k?'active':''}" data-act="cliFilter" data-f="${k}">${l}</button>`).join('')}
+      </div>
+    </div>
+    ${state.role!=='instructor'?`<button class="btn sm primary" data-act="newClient">＋ Nuevo cliente</button>`:''}
+  </div>
+  <div class="card">
+    ${list.length?`<div class="tbl-wrap"><table>
+      <thead><tr><th>Cliente</th><th>Contacto</th><th class="num">Disponibles</th><th>Vigencia</th><th>Próxima sesión</th><th>Nota de salud</th></tr></thead>
+      <tbody>${list.map(c=>{
+        const cr = creditsOf(c.id), freeCr = freeCreditsOf(c.id);
+        const sale = activeSales(c.id)[0];
+        const next = state.sessions.filter(s=>live(s)&&future(s)&&(s.clientIds||[]).includes(c.id)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))[0];
+        return `<tr class="clickable" data-act="openClient" data-id="${c.id}">
+          <td><strong>${esc(c.name)}</strong> ${c.status==='inactivo'?'<span class="pill">En pausa</span>':''}</td>
+          <td class="muted">${esc(c.phone||'—')}</td>
+          <td class="num"><strong style="color:${cr?'var(--plum)':'var(--danger)'}">${cr}</strong><span class="muted small">${freeCr!==cr?` (${freeCr} libres)`:''}</span></td>
+          <td class="muted">${sale?esc(fmtShort(sale.expires)):'<span class="pill red">Sin plan</span>'}</td>
+          <td class="muted">${next?esc(fmtShort(next.date)+' · '+next.time):'—'}</td>
+          <td class="muted">${c.health?'<span class="pill copper">Con nota</span>':'—'}</td>
+        </tr>`;
+      }).join('')}</tbody></table></div>`
+    :`<div class="empty"><strong>Sin resultados</strong>Ajusta la búsqueda o registra un cliente nuevo.</div>`}
+  </div>
+  <p class="tiny muted mt">«Disponibles» son las sesiones vigentes del paquete. Entre paréntesis, las que quedan libres después de restar las que ya están agendadas.</p>`;
+}
+
+function clientDrawer(id){
+  const c = cli(id);
+  const cr = creditsOf(id), freeCr = freeCreditsOf(id);
+  const sale = activeSales(id)[0];
+  const ses = state.sessions.filter(s=>(s.clientIds||[]).includes(id)).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+  const prox = ses.filter(s=>live(s)&&future(s));
+  const hist = ses.filter(s=>!(live(s)&&future(s))).slice(0,8);
+  const mv = state.moves.filter(m=>m.clientId===id).slice(0,10);
+  const asis = ses.filter(s=>s.status==='asistio').length, faltas = ses.filter(s=>s.status==='no_asistio').length;
+  openDrawer({
+    eyebrow:'Ficha de cliente', title:c.name,
+    desc:`${esc(c.experience||'')} · Cliente desde ${esc(fmtShort(c.since))}`,
+    body:`
+      <div class="grid g3 mb">
+        <div class="stat"><b>${cr}</b><small>Sesiones disponibles</small><div class="foot">${freeCr} libres · ${cr-freeCr} agendadas</div></div>
+        <div class="stat"><b>${asis}</b><small>Asistencias</small><div class="foot">${faltas} inasistencias</div></div>
+        <div class="stat"><b>${sale?diffDays(sale.expires,today()):'—'}</b><small>Días de vigencia</small><div class="foot">${sale?esc(pack(sale.packageId).name):'Sin plan activo'}</div></div>
+      </div>
+      ${c.health?`<div class="notice mb"><strong>Nota de salud:</strong> ${esc(c.health)}</div>`:''}
+      <div class="card mb">
+        <div class="card-head"><div><div class="kicker">Contacto</div><h2>Datos</h2></div>
+        ${state.role!=='instructor'?`<button class="btn sm" data-act="editClient" data-id="${id}">Editar</button>`:''}</div>
+        <p class="small muted">${esc(c.phone||'Sin teléfono')} · ${esc(c.email||'Sin correo')}</p>
+        ${c.note?`<p class="small mt">${esc(c.note)}</p>`:''}
+      </div>
+      <div class="card mb">
+        <div class="card-head"><div><div class="kicker">Agenda</div><h2>Próximas sesiones</h2></div>
+        ${state.role!=='instructor'?`<button class="btn sm primary" data-act="newSession" data-client="${id}">＋ Agendar</button>`:''}</div>
+        ${prox.length?`<div class="stack">${prox.map(s=>sessionRow(s,{showDate:true})).join('')}</div>`:`<div class="empty">Sin sesiones próximas</div>`}
+      </div>
+      ${hist.length?`<div class="card mb">
+        <div class="card-head"><div><div class="kicker">Historial</div><h2>Sesiones anteriores</h2></div></div>
+        <div class="stack">${hist.map(s=>sessionRow(s,{showDate:true})).join('')}</div>
+      </div>`:''}
+      ${state.role!=='instructor'?`<div class="card">
+        <div class="card-head"><div><div class="kicker">Paquetes</div><h2>Movimientos</h2></div>
+        <button class="btn sm primary" data-act="sellPackage" data-client="${id}">＋ Vender paquete</button></div>
+        ${mv.length?`<div class="tbl-wrap"><table><thead><tr><th>Fecha</th><th>Tipo</th><th>Descripción</th><th class="num">Sesiones</th></tr></thead>
+        <tbody>${mv.map(m=>`<tr><td class="muted">${esc(fmtShort(m.date))}</td><td>${esc(m.type)}</td><td class="muted">${esc(m.desc||'')}${m.offPackage?' <span class="pill copper">sin paquete</span>':''}</td><td class="num"><strong>${m.qty>0?'+':''}${m.qty}</strong></td></tr>`).join('')}</tbody></table></div>`
+        :`<div class="empty">Sin movimientos</div>`}
+      </div>`:''}
+    `,
+    actions:`<button class="btn ghost" data-act="closeDrawer">Cerrar</button>
+      ${state.role!=='instructor'?`<button class="btn" data-act="toggleClientStatus" data-id="${id}">${c.status==='activo'?'Marcar en pausa':'Reactivar cliente'}</button>`:''}`
+  });
+}
+
+/* ---------- PLANES Y PAGOS ---------- */
+function vPlanes(){
+  const T = today();
+  const from = salesRange==='hoy' ? T : salesRange==='semana' ? monday(T) : T.slice(0,7)+'-01';
+  const sales = state.sales.filter(v=>v.date>=from).sort((a,b)=>b.date.localeCompare(a.date));
+  const total = sum(sales,v=>v.amount);
+  const ticket = sales.length ? Math.round(total/sales.length) : 0;
+  const metodos = {};
+  sales.forEach(v=>{ metodos[v.method] = (metodos[v.method]||0) + v.amount; });
+  const porVencer = state.sales.filter(v=>v.remaining>0 && v.expires>=T && diffDays(v.expires,T)<=7);
+  return `
+  <div class="notice mb">Los precios cargados son de referencia para el prototipo. La estructura definitiva de precios y la estrategia de lanzamiento siguen pendientes en el Master Brief (§14 y §15), así que estos números no deben usarse para decisiones comerciales.</div>
+  <div class="row between mb">
+    <div class="seg">${[['hoy','Hoy'],['semana','Esta semana'],['mes','Este mes']].map(([k,l])=>`<button class="${salesRange===k?'active':''}" data-act="salesRange" data-r="${k}">${l}</button>`).join('')}</div>
+    <div class="row"><button class="btn sm" data-act="newPackage">＋ Paquete</button><button class="btn sm primary" data-act="sellPackage">＋ Registrar venta</button></div>
+  </div>
+  <div class="grid g4 mb">
+    <div class="stat"><b>${money(total)}</b><small>Cobrado en el periodo</small><div class="foot">${sales.length} ventas</div></div>
+    <div class="stat"><b>${money(ticket)}</b><small>Ticket promedio</small><div class="foot">Por venta registrada</div></div>
+    <div class="stat"><b>${sum(state.sales.filter(v=>v.expires>=T),v=>v.remaining)}</b><small>Sesiones vendidas sin usar</small><div class="foot">Compromiso por cumplir</div></div>
+    <div class="stat"><b>${porVencer.length}</b><small>Paquetes por vencer</small><div class="foot">En los próximos 7 días</div></div>
+  </div>
+  <div class="grid g2">
+    <div class="card">
+      <div class="card-head"><div><div class="kicker">Caja</div><h2>Ventas del periodo</h2></div></div>
+      ${sales.length?`<div class="tbl-wrap"><table>
+        <thead><tr><th>Fecha</th><th>Cliente</th><th>Paquete</th><th>Método</th><th class="num">Monto</th><th class="num">Saldo</th></tr></thead>
+        <tbody>${sales.map(v=>`<tr class="clickable" data-act="openClient" data-id="${v.clientId}">
+          <td class="muted">${esc(fmtShort(v.date))}</td><td><strong>${esc(cli(v.clientId).name)}</strong></td>
+          <td class="muted">${esc(pack(v.packageId).name)}</td><td class="muted">${esc(v.method)}</td>
+          <td class="num">${money(v.amount)}</td><td class="num">${v.remaining}/${v.credits}</td></tr>`).join('')}</tbody>
+        <tfoot><tr><th colspan="4">Total</th><th class="num">${money(total)}</th><th></th></tr></tfoot></table></div>`
+      :`<div class="empty"><strong>Sin ventas en el periodo</strong>Registra una venta para verla aquí.</div>`}
+    </div>
+    <div class="stack">
+      <div class="card">
+        <div class="card-head"><div><div class="kicker">Por método</div><h2>Formas de pago</h2></div></div>
+        ${Object.keys(metodos).length?Object.entries(metodos).map(([m,v])=>`
+          <div class="bar-row"><span class="muted">${esc(m)}</span>
+            <span class="bar-track"><span style="width:${total?Math.round(v/total*100):0}%"></span></span>
+            <span class="bar-val">${money(v)}</span></div>`).join('')
+        :`<div class="empty">Sin datos</div>`}
+      </div>
+      <div class="card">
+        <div class="card-head"><div><div class="kicker">Catálogo</div><h2>Paquetes</h2></div></div>
+        <div class="stack">${state.packages.map(p=>`
+          <button class="ses" style="--el:var(--plum-3)" data-act="editPackage" data-id="${p.id}">
+            <span class="ses-time"><b>${p.credits}</b><small>ses.</small></span>
+            <span class="ses-info"><strong>${esc(p.name)}</strong><span class="ses-meta">${money(p.price)} · ${p.validityDays} días${p.note?' · '+esc(p.note):''}</span></span>
+            <span class="ses-end">${p.active?'<span class="pill green">Activo</span>':'<span class="pill">Oculto</span>'}</span>
+          </button>`).join('')}</div>
+        <p class="tiny muted mt">Estos son los productos que My SOLÜA mostrará a las clientas. Los nombres coinciden con el prototipo V12.</p>
+      </div>
+      ${porVencer.length?`<div class="card">
+        <div class="card-head"><div><div class="kicker">Seguimiento</div><h2>Vencen esta semana</h2></div></div>
+        <div class="stack">${porVencer.map(v=>`
+          <button class="ses" style="--el:var(--copper)" data-act="openClient" data-id="${v.clientId}">
+            <span class="ses-time"><b>${diffDays(v.expires,T)}</b><small>días</small></span>
+            <span class="ses-info"><strong>${esc(cli(v.clientId).name)}</strong><span class="ses-meta">${esc(pack(v.packageId).name)} · ${v.remaining} sin usar · vence ${esc(fmtShort(v.expires))}</span></span>
+            <span class="ses-end"><span class="pill copper">Contactar</span></span>
+          </button>`).join('')}</div>
+      </div>`:''}
+    </div>
+  </div>`;
+}
+
+/* ---------- OCUPACIÓN ---------- */
+function vOcupacion(){
+  const T = today(), start = monday(T), days = Array.from({length:7},(_,i)=>addDays(start,i));
+  const open = slots();
+  const gyro = state.resources.filter(r=>r.active && r.type==='gyrotonic');
+  const weekSes = state.sessions.filter(s=>live(s) && s.status!=='bloqueo' && s.date>=start && s.date<=addDays(start,6));
+  const gyroSes = weekSes.filter(s=>res(s.resourceId).type==='gyrotonic');
+  const capWeek = gyro.length * open.length * 7;
+  const ocupWeek = capWeek ? Math.round(gyroSes.length/capWeek*100) : 0;
+
+  const last30 = state.sessions.filter(s=>s.date>=addDays(T,-30) && s.date<=T && s.status==='asistio');
+  const counts = {};
+  last30.forEach(s=>(s.clientIds||[]).forEach(c=>counts[c]=(counts[c]||0)+1));
+  const withAny = Object.keys(counts).length;
+  const recurrentes = Object.values(counts).filter(n=>n>=2).length;
+  const recurrencia = withAny ? Math.round(recurrentes/withAny*100) : 0;
+  const noShow = state.sessions.filter(s=>s.date>=addDays(T,-30) && ['asistio','no_asistio'].includes(s.status));
+  const noShowPct = noShow.length ? Math.round(noShow.filter(s=>s.status==='no_asistio').length/noShow.length*100) : 0;
+  const monthSales = state.sales.filter(v=>v.date.slice(0,7)===T.slice(0,7));
+  const ticket = monthSales.length ? Math.round(sum(monthSales,v=>v.amount)/monthSales.length) : 0;
+
+  const heat = {};
+  open.forEach(t=>{ heat[t] = {}; days.forEach(d=>heat[t][d]=0); });
+  gyroSes.forEach(s=>{ if(heat[s.time] && heat[s.time][s.date]!==undefined) heat[s.time][s.date]++; });
+  const maxCap = gyro.length || 1;
+  const dead = open.filter(t => days.every(d => !heat[t][d]));
+
+  const porInstructor = {};
+  weekSes.forEach(s=>{ const n = stf(s.staffId).name; porInstructor[n] = (porInstructor[n]||0)+1; });
+  const porServicio = {};
+  weekSes.forEach(s=>{ const n = svc(s.serviceId).name; porServicio[n] = (porServicio[n]||0)+1; });
+  const maxServ = Math.max(1, ...Object.values(porServicio));
+
+  return `
+  <div class="notice info mb">Estos indicadores se calculan solo con lo que se registra en este portal: sesiones, asistencias y ventas. No hay datos de redes sociales ni de ninguna otra fuente conectada.</div>
+  <div class="grid g4 mb">
+    <div class="stat"><b>${ocupWeek}%</b><small>Ocupación de máquinas</small><div class="foot">${gyroSes.length} de ${capWeek} espacios · semana actual</div></div>
+    <div class="stat"><b>${money(ticket)}</b><small>Ticket promedio del mes</small><div class="foot">${monthSales.length} ventas</div></div>
+    <div class="stat"><b>${recurrencia}%</b><small>Recurrencia 30 días</small><div class="foot">${recurrentes} de ${withAny} clientes con 2+ sesiones</div></div>
+    <div class="stat"><b>${noShowPct}%</b><small>Inasistencias</small><div class="foot">Últimos 30 días</div></div>
+  </div>
+  <div class="card mb">
+    <div class="card-head"><div><div class="kicker">Semana del ${esc(fmtShort(start))}</div><h2>Ocupación por horario</h2></div>
+      <span class="pill ghost">Solo máquinas de Gyrotonic</span></div>
+    <div class="heat" style="grid-template-columns:62px repeat(7,minmax(38px,1fr))">
+      <div class="heat-lbl"></div>
+      ${days.map(d=>`<div class="heat-lbl">${dowShort(d)}<br>${dObj(d).getDate()}</div>`).join('')}
+      ${open.map(t=>`<div class="heat-lbl" style="justify-content:flex-start">${t} ${t2m(t)<14*60?'☀':'☾'}</div>` +
+        days.map(d=>{
+          const n = heat[t][d], pct = n/maxCap;
+          const bg = n===0 ? 'var(--sand)' : `color-mix(in srgb, var(--plum) ${Math.round(25+pct*65)}%, var(--sand))`;
+          return `<div class="heat-cell" style="background:${bg};color:${n?'#fff':'var(--muted)'}" title="${t} · ${fmtShort(d)} · ${n} de ${maxCap}">${n||''}</div>`;
+        }).join('')).join('')}
+    </div>
+    ${dead.length?`<div class="notice mt"><strong>Tiempos muertos de esta semana:</strong> ${dead.join(', ')}. El Master Brief (§11) plantea usar estos horarios para pilates, yoga, movilidad, stretching o sesiones individuales.</div>`:''}
+  </div>
+  <div class="grid g2">
+    <div class="card">
+      <div class="card-head"><div><div class="kicker">Semana actual</div><h2>Sesiones por servicio</h2></div></div>
+      ${Object.keys(porServicio).length?Object.entries(porServicio).sort((a,b)=>b[1]-a[1]).map(([n,v])=>`
+        <div class="bar-row"><span class="muted" title="${esc(n)}">${esc(n.length>18?n.slice(0,17)+'…':n)}</span>
+          <span class="bar-track"><span style="width:${Math.round(v/maxServ*100)}%"></span></span>
+          <span class="bar-val">${v}</span></div>`).join(''):`<div class="empty">Sin sesiones esta semana</div>`}
+    </div>
+    <div class="card">
+      <div class="card-head"><div><div class="kicker">Semana actual</div><h2>Carga por instructora</h2></div></div>
+      ${Object.keys(porInstructor).length?Object.entries(porInstructor).sort((a,b)=>b[1]-a[1]).map(([n,v])=>`
+        <div class="bar-row"><span class="muted">${esc(n)}</span>
+          <span class="bar-track"><span style="width:${Math.round(v/Math.max(1,...Object.values(porInstructor))*100)}%"></span></span>
+          <span class="bar-val">${v}</span></div>`).join(''):`<div class="empty">Sin datos</div>`}
+      <p class="tiny muted mt">Con dos máquinas, la capacidad semanal máxima es de ${capWeek} espacios en el horario configurado (${state.settings.openFrom}–${state.settings.openTo}).</p>
+    </div>
+  </div>`;
+}
+
+/* ---------- INTERESADOS ---------- */
+function vInteresados(){
+  const states = [['nuevo','Nuevo'],['contactado','Contactado'],['intro','Sesión intro agendada'],['convertido','Convertido'],['perdido','No continuó']];
+  const list = state.leads.filter(l=>leadFilter==='Todos'||l.status===leadFilter).sort((a,b)=>b.date.localeCompare(a.date));
+  return `
+  <div class="row between mb">
+    <div class="row">
+      <select class="select" style="width:auto" data-act="leadFilter" id="leadFilterSel">
+        ${['Todos',...states.map(s=>s[0])].map(k=>`<option value="${k}" ${leadFilter===k?'selected':''}>${k==='Todos'?'Todos':states.find(s=>s[0]===k)[1]}</option>`).join('')}
+      </select>
+      <span class="muted small">${list.length} ${list.length===1?'interesada':'interesadas'}</span>
+    </div>
+    <button class="btn sm primary" data-act="newLead">＋ Registrar interesada</button>
+  </div>
+  <div class="grid g4 mb">
+    ${states.slice(0,4).map(([k,l])=>`<div class="stat"><b>${state.leads.filter(x=>x.status===k).length}</b><small>${l}</small></div>`).join('')}
+  </div>
+  <div class="card">
+    ${list.length?`<div class="stack">${list.map(l=>`
+      <div class="ses" style="--el:var(--${l.status==='convertido'?'success':l.status==='perdido'?'danger':'stone'})">
+        <span class="ses-time"><b>${esc(dowShort(l.date))}</b><small>${esc(fmtShort(l.date))}</small></span>
+        <span class="ses-info"><strong>${esc(l.name)}</strong>
+          <span class="ses-meta">${esc(l.phone||'Sin teléfono')} · ${esc(l.source)} · ${esc(l.interest)}${l.note?' · '+esc(l.note):''}</span></span>
+        <span class="ses-end">
+          <select class="select" style="width:auto;padding:5px 8px;font-size:11px" data-act="leadStatus" data-id="${l.id}">
+            ${states.map(([k,lb])=>`<option value="${k}" ${l.status===k?'selected':''}>${lb}</option>`).join('')}
+          </select>
+          <button class="btn sm" data-act="convertLead" data-id="${l.id}">A cliente</button>
+        </span>
+      </div>`).join('')}</div>`
+    :`<div class="empty"><strong>Sin interesadas registradas</strong>Cada pregunta por redes, teléfono o visita puede quedar registrada aquí.</div>`}
+  </div>
+  <p class="tiny muted mt">Útil para la etapa de apertura: aquí se ve de dónde llega la gente (§15 del Master Brief) antes de definir precios y campañas.</p>`;
+}
+
+/* ---------- SERVICIOS Y ESPACIOS ---------- */
+function vServicios(){
+  return `
+  <div class="grid g2">
+    <div class="card">
+      <div class="card-head"><div><div class="kicker">Catálogo</div><h2>Servicios</h2></div>
+        <button class="btn sm primary" data-act="newService">＋ Servicio</button></div>
+      <div class="stack">${state.services.map(s=>`
+        <button class="ses" style="--el:${ELEMENTS[s.element].color}" data-act="editService" data-id="${s.id}">
+          <span class="ses-time"><b>${ELEMENTS[s.element].glyph}</b><small>${s.duration}′</small></span>
+          <span class="ses-info"><strong>${esc(s.name)}</strong>
+            <span class="ses-meta">${ELEMENTS[s.element].label} · ${esc(cap(s.resType))} · cap. ${s.capacity} · ${money(s.price)}${s.note?' · '+esc(s.note):''}</span></span>
+          <span class="ses-end">${s.active?'<span class="pill green">Activo</span>':'<span class="pill">Inactivo</span>'}</span>
+        </button>`).join('')}</div>
+    </div>
+    <div class="stack">
+      <div class="card">
+        <div class="card-head"><div><div class="kicker">Espacio físico</div><h2>Recursos</h2></div>
+          <button class="btn sm" data-act="newResource">＋ Espacio</button></div>
+        <div class="stack">${state.resources.map(r=>`
+          <button class="ses" style="--el:var(--plum-3)" data-act="editResource" data-id="${r.id}">
+            <span class="ses-time"><b>${r.type==='gyrotonic'?'◎':r.type==='piso'?'▢':'◇'}</b></span>
+            <span class="ses-info"><strong>${esc(r.name)}</strong><span class="ses-meta">${esc(cap(r.type))} · capacidad ${r.capacity}${r.note?' · '+esc(r.note):''}</span></span>
+            <span class="ses-end">${r.active?'<span class="pill green">En uso</span>':'<span class="pill">Pendiente</span>'}</span>
+          </button>`).join('')}</div>
+        <p class="tiny muted mt">La configuración inicial del Master Brief (§09) son 2 máquinas de Gyrotonic, con espacio libre para circulación y trabajo de piso.</p>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><div class="kicker">Horario</div><h2>Operación del estudio</h2></div>
+          <button class="btn sm" data-act="editHours">Editar</button></div>
+        <div class="row small"><span class="pill plum">${esc(state.settings.openFrom)} – ${esc(state.settings.openTo)}</span>
+          <span class="pill ghost">Bloques de ${state.settings.slotMin} min</span>
+          <span class="pill ghost">Cierra: ${(state.settings.closedDays||[]).length?['domingo','lunes','martes','miércoles','jueves','viernes','sábado'].filter((_,i)=>state.settings.closedDays.includes(i)).join(', '):'ningún día'}</span></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---------- EQUIPO ---------- */
+function vEquipo(){
+  const T = today(), start = monday(T);
+  return `
+  <div class="row between mb">
+    <span class="muted small">Quien se registra en el portal aparece aquí. Tú decides su rol y si mantiene el acceso.</span>
+  </div>
+  <div class="notice info mb">Los permisos son reales: los aplica el servidor. Recepción no puede cambiar la configuración, y una instructora solo registra las sesiones que imparte y no ve ventas ni dinero.</div>
+  <div class="card">
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Integrante</th><th>Rol</th><th>Teléfono</th><th class="num">Sesiones esta semana</th><th>Acceso</th></tr></thead>
+      <tbody>${state.staff.map(p=>{
+        const n = state.sessions.filter(s=>s.staffId===p.id && live(s) && s.date>=start && s.date<=addDays(start,6)).length;
+        return `<tr class="clickable" data-act="editStaff" data-id="${p.id}">
+          <td><strong>${esc(p.name)}</strong>${perfil&&perfil.id===p.id?' <span class="pill plum">tú</span>':''}</td>
+          <td class="muted">${esc(ETIQUETA_ROL[p.role]||p.role)}</td>
+          <td class="muted">${esc(p.phone||'—')}</td>
+          <td class="num">${n}</td>
+          <td>${p.active?'<span class="pill green">Activo</span>':'<span class="pill red">Suspendido</span>'}</td>
+        </tr>`;
+      }).join('')}</tbody></table></div>
+  </div>`;
+}
+
+/* ---------- POLÍTICA Y MARCA ---------- */
+function vPolitica(){
+  const s = state.settings;
+  const done = state.decisions.filter(d=>d.done).length;
+  return `
+  <div class="grid g2">
+    <div class="stack">
+      <div class="card">
+        <div class="card-head"><div><div class="kicker">Reglas de reservación</div><h2>Política de asistencia</h2></div>
+          ${state.role==='owner'?`<button class="btn sm" data-act="editPolicy">Editar</button>`:''}</div>
+        <div class="row mb">
+          <span class="pill plum">Ventana de cambios: ${s.cancelHours} h</span>
+          <span class="pill ghost">Tolerancia de llegada: ${s.lateToleranceMin} min</span>
+          <span class="pill ${s.creditOnEarlyCancel==='devolver'?'green':'copper'}">Cancelación anticipada: ${s.creditOnEarlyCancel==='devolver'?'devuelve la sesión':'consume la sesión'}</span>
+        </div>
+        <p class="small">${esc(s.policyText)}</p>
+        <p class="tiny muted mt">${esc(s.earlyCancelText)}</p>
+        <div class="notice info mt">Este es el mismo texto que ve la clienta en My SOLÜA (confirmación, reservaciones, checkout y Mis sesiones). Si lo cambias aquí, hay que actualizarlo también en la app de clientes.</div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><div class="kicker">Lista de espera</div><h2>Qué se le dice a la clienta</h2></div></div>
+        <p class="small">${esc(s.waitlistText)}</p>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><div class="kicker">Master Brief · §18</div><h2>Decisiones pendientes</h2></div>
+          <span class="pill ghost">${done} de ${state.decisions.length} cerradas</span></div>
+        <div class="check-list">${state.decisions.map(d=>`
+          <label class="check-item ${d.done?'done':''}">
+            <input type="checkbox" ${d.done?'checked':''} data-act="toggleDecision" data-id="${d.id}" ${state.role!=='owner'?'disabled':''} />
+            <label>${esc(d.text)}</label>
+          </label>`).join('')}</div>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="card">
+        <div class="card-head"><div><div class="kicker">Identidad</div><h2>El ciclo</h2></div></div>
+        <p class="small muted mb">SOLÜA representa el ciclo: el sol y la luna como continuidad natural del día. En el portal, cada sesión se marca con ☀ o ☾ según el momento en que ocurre.</p>
+        <div class="row"><span class="pill plum">☀ Sol · luz, energía, despertar</span><span class="pill plum">☾ Luna · pausa, conexión, continuidad</span></div>
+        <div class="mt"><div class="kicker mb">Los cuatro elementos</div>
+          <div class="stack">${Object.entries(ELEMENTS).map(([k,e])=>`
+            <div class="row" style="gap:8px"><span class="el-dot" style="background:${e.color}"></span>
+              <strong style="font-size:12px">${e.glyph} ${e.label}</strong><span class="muted tiny">${e.note}</span></div>`).join('')}</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><div class="kicker">Master Brief · §07</div><h2>Paleta de referencia</h2></div></div>
+        <div class="swatches">
+          ${[['#4b394b','Plum'],['#b88369','Terracota'],['#8095a1','Azul mineral'],['#b9ad9f','Piedra'],['#e9e1d7','Arena'],['#f7f4ef','Ivory']].map(([c,n])=>`<div class="swatch"><i style="background:${c}"></i><small>${n}</small></div>`).join('')}
+        </div>
+        <p class="tiny muted mt">La paleta definitiva sigue pendiente. Estos valores son los que usa el prototipo de My SOLÜA V12.</p>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><div class="kicker">Master Brief · §17</div><h2>Frases de marca</h2></div></div>
+        <p class="serif" style="font-size:16px;color:var(--plum);line-height:1.5">SOLÜA — El ritmo del movimiento.</p>
+        <p class="small muted mt">Tierra para sostener. Agua para fluir. Aire para respirar. Fuego para transformar.</p>
+        <p class="small muted">Un ciclo. Cuatro elementos. Un cuerpo en movimiento.</p>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---------- DATOS ---------- */
+function vDatos(){
+  const counts = [['Clientes',state.clients.length],['Sesiones',state.sessions.length],['Ventas',state.sales.length],
+    ['Movimientos',state.moves.length],['Servicios',state.services.length],['Interesadas',state.leads.length]];
+  return `
+  <div class="notice info mb"><strong>Información compartida.</strong> Todo vive en la base de datos del estudio, no en este navegador. Lo que registres aquí lo ve el resto del equipo al instante, desde cualquier dispositivo, con su propia cuenta.</div>
+  <div class="grid g3 mb">${counts.map(([l,n])=>`<div class="stat"><b>${n}</b><small>${l}</small></div>`).join('')}</div>
+  <div class="grid g2">
+    <div class="card">
+      <div class="card-head"><div><div class="kicker">Conexión</div><h2>Estado del portal</h2></div></div>
+      <div class="stack small">
+        <div class="row between"><span class="muted">Base de datos</span><span class="pill green">Conectada</span></div>
+        <div class="row between"><span class="muted">Proyecto</span><strong>solua-studio</strong></div>
+        <div class="row between"><span class="muted">Tu cuenta</span><strong>${esc(sesionUsuario ? sesionUsuario.email : '—')}</strong></div>
+        <div class="row between"><span class="muted">Tu rol</span><span class="pill plum">${esc(ETIQUETA_ROL[state.role] || state.role)}</span></div>
+        <div class="row between"><span class="muted">Personas con acceso</span><strong>${state.staff.filter(p=>p.active).length}</strong></div>
+      </div>
+      <p class="tiny muted mt">Cada quien entra con su correo y contraseña. Los permisos se aplican en el servidor: aunque alguien modifique la página, no puede ver ni cambiar lo que su rol no permite.</p>
+    </div>
+    <div class="card">
+      <div class="card-head"><div><div class="kicker">Respaldo</div><h2>Copia de seguridad</h2></div></div>
+      <p class="small muted mb">Supabase respalda la base automáticamente. Esta copia es tuya: un archivo con todo lo que el portal tiene cargado en este momento.</p>
+      <div class="stack">
+        <button class="btn full primary" data-act="export">⤓ Descargar copia (JSON)</button>
+        <button class="btn full soft" data-act="copyBackup">⧉ Copiar copia al portapapeles</button>
+      </div>
+      <p class="tiny muted mt">La copia incluye lo que tu rol puede ver. Si la descargas desde la cuenta de dirección, lleva todo.</p>
+    </div>
+  </div>
+  <div class="card mt">
+    <div class="card-head"><div><div class="kicker">Bitácora</div><h2>Movimientos recientes</h2></div>
+      <button class="btn sm" data-act="recargar">↻ Actualizar</button></div>
+    ${state.log.length?`<div class="tbl-wrap"><table><thead><tr><th>Cuándo</th><th>Quién</th><th>Qué pasó</th></tr></thead>
+      <tbody>${state.log.slice(0,25).map(l=>`<tr><td class="muted">${new Date(l.ts).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</td><td>${esc(l.who)}</td><td class="muted">${esc(l.action)}</td></tr>`).join('')}</tbody></table></div>`
+    :`<div class="empty"><strong>Sin registros todavía</strong>Aquí quedan las asistencias y las ventas que registre el equipo.</div>`}
+  </div>`;
+}
+
+/* ============================================================
+   Formularios
+   ============================================================ */
+function sessionDrawer(opts={}){
+  const s = opts.id ? state.sessions.find(x=>x.id===opts.id) : null;
+  const isBlock = s ? s.status==='bloqueo' : !!opts.block;
+  const d = s ? s.date : (opts.date || agendaDate || today());
+  const time = s ? s.time : (opts.time || slots()[2] || '08:00');
+  const serviceId = s ? s.serviceId : (state.services.find(x=>x.active)||{}).id;
+  const resourceId = s ? s.resourceId : (opts.res || (state.resources.find(r=>r.active)||{}).id);
+  const instructoras = state.staff.filter(p => p.active && ['instructor','owner'].includes(p.role));
+  const staffId = s ? s.staffId
+                    : (perfil && perfil.rol === 'instructor' ? perfil.id : ((instructoras[0] || {}).id || null));
+  const chosen = s ? (s.clientIds||[]) : (opts.client ? [opts.client] : []);
+  const can = s ? canChange(s) : true;
+  const h = s ? hoursUntil(s) : null;
+
+  const body = `
+  ${s && !isBlock ? `<div class="row mb">${statusPill(s)}
+    <span class="pill ghost">${h>=0?`Faltan ${Math.floor(h)} h`:`Hace ${Math.abs(Math.floor(h))} h`}</span>
+    ${s.status!=='cancelada'&&h>=0?`<span class="pill ${can?'green':'red'}">${can?'Dentro del plazo de cambios':'Fuera del plazo de '+state.settings.cancelHours+' h'}</span>`:''}
+    ${(s.consumed||[]).length?`<span class="pill copper">${(s.consumed||[]).length} sesión(es) ya descontada(s)</span>`:''}</div>`:''}
+  <div class="fgrid">
+    <div class="field"><label>Fecha</label><input class="input" type="date" id="fDate" value="${d}" /></div>
+    <div class="field"><label>Hora</label><select class="select" id="fTime">${slots().map(t=>`<option ${t===time?'selected':''}>${t}</option>`).join('')}</select></div>
+    ${!isBlock?`<div class="field full"><label>Servicio</label><select class="select" id="fService">
+      ${state.services.filter(x=>x.active||x.id===serviceId).map(x=>`<option value="${x.id}" ${x.id===serviceId?'selected':''}>${esc(x.name)} · ${x.duration}′ · cap. ${x.capacity}</option>`).join('')}
+    </select></div>`:''}
+    <div class="field"><label>Espacio</label><select class="select" id="fRes">
+      ${state.resources.filter(r=>r.active||r.id===resourceId).map(r=>`<option value="${r.id}" ${r.id===resourceId?'selected':''}>${esc(r.name)}</option>`).join('')}
+    </select></div>
+    <div class="field"><label>${isBlock?'Responsable':'Instructora'}</label><select class="select" id="fStaff">
+      ${state.staff.filter(p=>p.active).map(p=>`<option value="${p.id}" ${p.id===staffId?'selected':''}>${esc(p.name)}</option>`).join('')}
+    </select></div>
+    ${!isBlock?`<div class="field full"><label>Clientes</label>
+      <select class="select" id="fClients" multiple size="5">
+        ${state.clients.filter(c=>c.status==='activo'||chosen.includes(c.id)).map(c=>{
+          const fc = freeCreditsOf(c.id);
+          const lbl = fc > 0 ? `${fc} sin agendar` : fc === 0 ? 'sin sesiones libres' : `le faltan ${-fc}`;
+          return `<option value="${c.id}" ${chosen.includes(c.id)?'selected':''}>${esc(c.name)} — ${lbl}</option>`;
+        }).join('')}
+      </select>
+      <small>Mantén presionada Cmd (o Ctrl) para elegir varias personas en una sesión dúo o de grupo.</small>
+    </div>`:''}
+    <div class="field full"><label>Nota</label><textarea class="textarea" id="fNote" placeholder="${isBlock?'Motivo del bloqueo (mantenimiento, evento privado, descanso…)':'Indicaciones para la sesión'}">${esc(s?s.note:'')}</textarea></div>
+  </div>
+  <div id="conflictBox"></div>
+  ${s && !isBlock ? `<div class="card mt">
+    <div class="card-head"><div><div class="kicker">Registro</div><h2>¿Qué pasó con esta sesión?</h2></div></div>
+    <div class="row">
+      <button class="btn sm soft" data-act="setStatus" data-id="${s.id}" data-st="confirmada">Confirmada</button>
+      <button class="btn sm ok"   data-act="setStatus" data-id="${s.id}" data-st="asistio">Asistió</button>
+      <button class="btn sm bad"  data-act="setStatus" data-id="${s.id}" data-st="no_asistio">No asistió</button>
+      <button class="btn sm warn" data-act="setStatus" data-id="${s.id}" data-st="cancelada">Cancelar sesión</button>
+    </div>
+    <p class="tiny muted mt">Asistencia e inasistencia descuentan una sesión del paquete. Una cancelación dentro de las ${state.settings.cancelHours} horas también cuenta como sesión utilizada, según la política vigente.</p>
+  </div>`:''}`;
+
+  openDrawer({
+    eyebrow: s ? (isBlock?'Bloqueo de agenda':'Sesión agendada') : (isBlock?'Nuevo bloqueo':'Nueva sesión'),
+    title: s ? (isBlock?'Editar bloqueo':sessionTitle(s)) : (isBlock?'Bloquear un horario':'Agendar sesión'),
+    desc: s ? `${esc(cap(fmtLong(s.date)))} · ${esc(s.time)} h` : 'Elige fecha, hora, espacio y a quién acompaña.',
+    body,
+    actions: `
+      <div class="row">${s?`<button class="btn bad" data-act="deleteSession" data-id="${s.id}">Eliminar</button>`:''}</div>
+      <div class="row">
+        <button class="btn ghost" data-act="closeDrawer">Cerrar</button>
+        <button class="btn primary" data-act="saveSession" data-id="${s?s.id:''}" data-block="${isBlock?1:''}">${s?'Guardar cambios':'Agendar'}</button>
+      </div>`
+  });
+}
+
+function readSessionForm(id, isBlock){
+  const s = id ? state.sessions.find(x=>x.id===id) : null;
+  const serviceId = isBlock ? (s?s.serviceId:(state.services[0]||{}).id) : $('#fService').value;
+  const clientIds = isBlock ? [] : $$('#fClients option').filter(o=>o.selected).map(o=>o.value);
+  return {
+    id: id || uid('SE'),
+    date: $('#fDate').value || today(),
+    time: $('#fTime').value,
+    serviceId, resourceId: $('#fRes').value, staffId: $('#fStaff').value,
+    clientIds, note: $('#fNote').value.trim(),
+    status: s ? s.status : (isBlock ? 'bloqueo' : 'reservada'),
+    consumed: s ? (s.consumed||[]) : [],
+    createdAt: s ? s.createdAt : today()
+  };
+}
+
+function clientForm(id){
+  const c = id ? cli(id) : {};
+  openDrawer({
+    eyebrow: id?'Editar cliente':'Nuevo cliente', title: id?c.name:'Registrar cliente',
+    desc:'Solo lo necesario para operar: contacto, experiencia y notas que el equipo debe conocer.',
+    body:`<div class="fgrid">
+      <div class="field full"><label>Nombre completo *</label><input class="input" id="cName" value="${esc(c.name||'')}" placeholder="Nombre y apellidos" /></div>
+      <div class="field"><label>Teléfono</label><input class="input" id="cPhone" value="${esc(c.phone||'')}" placeholder="81 0000 0000" /></div>
+      <div class="field"><label>Correo</label><input class="input" id="cEmail" type="email" value="${esc(c.email||'')}" placeholder="nombre@correo.com" /></div>
+      <div class="field full"><label>Experiencia</label><select class="select" id="cExp">
+        ${['Primera vez en Gyrotonic','Ya he practicado antes','Practico otra disciplina'].map(x=>`<option ${c.experience===x?'selected':''}>${x}</option>`).join('')}
+      </select></div>
+      <div class="field full"><label>Nota de salud o cuidados</label><textarea class="textarea" id="cHealth" placeholder="Lesiones, cirugías, embarazo, indicaciones médicas…">${esc(c.health||'')}</textarea>
+        <small>Esta nota se muestra al abrir la ficha, para que la instructora la tenga presente.</small></div>
+      <div class="field full"><label>Nota interna</label><textarea class="textarea" id="cNote" placeholder="Preferencias de horario, cómo llegó, etc.">${esc(c.note||'')}</textarea></div>
+    </div>`,
+    actions:`<button class="btn ghost" data-act="closeDrawer">Cancelar</button>
+      <button class="btn primary" data-act="saveClient" data-id="${id||''}">${id?'Guardar':'Registrar cliente'}</button>`
+  });
+}
+
+function saleForm(clientId){
+  const cs = state.clients.filter(c=>c.status==='activo');
+  openDrawer({
+    eyebrow:'Caja', title:'Registrar venta de paquete',
+    desc:'Al guardar, las sesiones quedan disponibles para agendar y la vigencia empieza a contar desde hoy.',
+    body:`<div class="fgrid">
+      <div class="field full"><label>Cliente *</label><select class="select" id="vClient">
+        <option value="">Selecciona…</option>
+        ${cs.map(c=>`<option value="${c.id}" ${clientId===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}
+      </select></div>
+      <div class="field full"><label>Paquete *</label><select class="select" id="vPack">
+        ${state.packages.filter(p=>p.active).map(p=>`<option value="${p.id}">${esc(p.name)} · ${p.credits} ses. · ${money(p.price)} · ${p.validityDays} días</option>`).join('')}
+      </select></div>
+      <div class="field"><label>Monto cobrado</label><input class="input" id="vAmount" type="number" min="0" step="50" placeholder="Se llena con el precio del paquete" /></div>
+      <div class="field"><label>Método de pago</label><select class="select" id="vMethod">
+        ${['Efectivo','Tarjeta','Transferencia','Pago en estudio pendiente'].map(x=>`<option>${x}</option>`).join('')}
+      </select></div>
+      <div class="field full"><label>Nota</label><input class="input" id="vNote" placeholder="Opcional" /></div>
+    </div>
+    <div class="notice info">La vigencia se calcula desde hoy con los días del paquete. En My SOLÜA, la clienta verá el mismo saldo y la misma fecha de vencimiento.</div>`,
+    actions:`<button class="btn ghost" data-act="closeDrawer">Cancelar</button>
+      <button class="btn primary" data-act="saveSale">Registrar venta</button>`
+  });
+}
+
+function leadForm(){
+  openDrawer({
+    eyebrow:'Primer contacto', title:'Registrar interesada',
+    desc:'Para no perder a quien pregunta por redes, por teléfono o pasando por el estudio.',
+    body:`<div class="fgrid">
+      <div class="field full"><label>Nombre *</label><input class="input" id="lName" placeholder="Nombre" /></div>
+      <div class="field"><label>Teléfono</label><input class="input" id="lPhone" placeholder="81 0000 0000" /></div>
+      <div class="field"><label>¿Cómo llegó?</label><select class="select" id="lSource">
+        ${['Instagram','Facebook','WhatsApp','Recomendación','Visita al estudio','Gü','Otro'].map(x=>`<option>${x}</option>`).join('')}
+      </select></div>
+      <div class="field full"><label>Interés</label><input class="input" id="lInterest" placeholder="Ej. Gyrotonic por primera vez" /></div>
+      <div class="field full"><label>Nota</label><textarea class="textarea" id="lNote" placeholder="Qué preguntó, qué se le ofreció…"></textarea></div>
+    </div>`,
+    actions:`<button class="btn ghost" data-act="closeDrawer">Cancelar</button>
+      <button class="btn primary" data-act="saveLead">Registrar</button>`
+  });
+}
+
+function serviceForm(id){
+  const s = id ? svc(id) : {duration:55, capacity:1, price:0, element:'agua', resType:'gyrotonic', active:true};
+  openDrawer({
+    eyebrow: id?'Editar servicio':'Nuevo servicio', title: id?s.name:'Agregar servicio',
+    body:`<div class="fgrid">
+      <div class="field full"><label>Nombre *</label><input class="input" id="sName" value="${esc(s.name||'')}" /></div>
+      <div class="field"><label>Duración (min)</label><input class="input" id="sDur" type="number" min="15" step="5" value="${s.duration}" /></div>
+      <div class="field"><label>Capacidad</label><input class="input" id="sCap" type="number" min="1" value="${s.capacity}" /></div>
+      <div class="field"><label>Precio de referencia</label><input class="input" id="sPrice" type="number" min="0" step="50" value="${s.price}" /></div>
+      <div class="field"><label>Elemento</label><select class="select" id="sEl">
+        ${Object.entries(ELEMENTS).map(([k,e])=>`<option value="${k}" ${s.element===k?'selected':''}>${e.glyph} ${e.label} · ${e.note}</option>`).join('')}
+      </select></div>
+      <div class="field"><label>Tipo de espacio</label><select class="select" id="sResType">
+        ${['gyrotonic','piso','wellness'].map(x=>`<option value="${x}" ${s.resType===x?'selected':''}>${cap(x)}</option>`).join('')}
+      </select></div>
+      <div class="field"><label>Estado</label><select class="select" id="sActive">
+        <option value="1" ${s.active?'selected':''}>Activo</option><option value="" ${!s.active?'selected':''}>Inactivo</option>
+      </select></div>
+      <div class="field full"><label>Nota</label><input class="input" id="sNote" value="${esc(s.note||'')}" /></div>
+    </div>`,
+    actions:`<button class="btn ghost" data-act="closeDrawer">Cancelar</button>
+      <button class="btn primary" data-act="saveService" data-id="${id||''}">Guardar</button>`
+  });
+}
+
+function resourceForm(id){
+  const r = id ? res(id) : {type:'piso', capacity:4, active:true};
+  openDrawer({
+    eyebrow: id?'Editar espacio':'Nuevo espacio', title: id?r.name:'Agregar espacio',
+    body:`<div class="fgrid">
+      <div class="field full"><label>Nombre *</label><input class="input" id="rName" value="${esc(r.name||'')}" /></div>
+      <div class="field"><label>Tipo</label><select class="select" id="rType">
+        ${['gyrotonic','piso','wellness'].map(x=>`<option value="${x}" ${r.type===x?'selected':''}>${cap(x)}</option>`).join('')}
+      </select></div>
+      <div class="field"><label>Capacidad</label><input class="input" id="rCap" type="number" min="1" value="${r.capacity}" /></div>
+      <div class="field"><label>Estado</label><select class="select" id="rActive">
+        <option value="1" ${r.active?'selected':''}>En uso</option><option value="" ${!r.active?'selected':''}>Pendiente / fuera de uso</option>
+      </select></div>
+      <div class="field full"><label>Nota</label><input class="input" id="rNote" value="${esc(r.note||'')}" /></div>
+    </div>`,
+    actions:`<button class="btn ghost" data-act="closeDrawer">Cancelar</button>
+      <button class="btn primary" data-act="saveResource" data-id="${id||''}">Guardar</button>`
+  });
+}
+
+function staffForm(id){
+  const p = stf(id);
+  const yo = perfil && perfil.id === id;
+  openDrawer({
+    eyebrow:'Integrante del equipo', title:p.name,
+    desc:'El rol define lo que esta persona puede ver y hacer. El cambio aplica en el servidor, no solo en la pantalla.',
+    body:`<div class="fgrid">
+      <div class="field full"><label>Nombre *</label><input class="input" id="pName" value="${esc(p.name||'')}" /></div>
+      <div class="field"><label>Rol</label><select class="select" id="pRole" ${yo?'disabled':''}>
+        ${[['owner','Dirección'],['recepcion','Recepción'],['instructor','Instructora'],['externo','Externo / alianza']].map(([k,l])=>`<option value="${k}" ${p.role===k?'selected':''}>${l}</option>`).join('')}
+      </select>${yo?'<small>No puedes cambiar tu propio rol.</small>':''}</div>
+      <div class="field"><label>Teléfono</label><input class="input" id="pPhone" value="${esc(p.phone||'')}" /></div>
+      <div class="field"><label>Acceso</label><select class="select" id="pActive" ${yo?'disabled':''}>
+        <option value="1" ${p.active?'selected':''}>Activo</option><option value="" ${!p.active?'selected':''}>Suspendido</option>
+      </select></div>
+    </div>
+    <div class="notice info">Para dar de alta a alguien nuevo, pídele que se registre en el portal con su correo. Aparecerá aquí como instructora y tú le asignas el rol.</div>`,
+    actions:`<button class="btn ghost" data-act="closeDrawer">Cancelar</button>
+      <button class="btn primary" data-act="saveStaff" data-id="${id||''}">Guardar</button>`
+  });
+}
+
+function packageForm(id){
+  const p = id ? pack(id) : {credits:5, validityDays:30, price:0, kind:'pack', active:true};
+  openDrawer({
+    eyebrow: id?'Editar paquete':'Nuevo paquete', title: id?p.name:'Agregar paquete',
+    desc:'Este catálogo es el que My SOLÜA mostrará a las clientas.',
+    body:`<div class="fgrid">
+      <div class="field full"><label>Nombre *</label><input class="input" id="kName" value="${esc(p.name||'')}" /></div>
+      <div class="field"><label>Sesiones incluidas</label><input class="input" id="kCredits" type="number" min="1" value="${p.credits}" /></div>
+      <div class="field"><label>Vigencia (días)</label><input class="input" id="kDays" type="number" min="1" value="${p.validityDays}" /></div>
+      <div class="field"><label>Precio</label><input class="input" id="kPrice" type="number" min="0" step="50" value="${p.price}" /></div>
+      <div class="field"><label>Tipo</label><select class="select" id="kKind">
+        <option value="pack" ${p.kind==='pack'?'selected':''}>Paquete (compra única)</option>
+        <option value="monthly" ${p.kind==='monthly'?'selected':''}>Plan mensual (ciclo)</option>
+      </select></div>
+      <div class="field"><label>Estado</label><select class="select" id="kActive">
+        <option value="1" ${p.active?'selected':''}>Visible</option><option value="" ${!p.active?'selected':''}>Oculto</option>
+      </select></div>
+      <div class="field full"><label>Descripción corta</label><input class="input" id="kNote" value="${esc(p.note||'')}" /></div>
+    </div>`,
+    actions:`<button class="btn ghost" data-act="closeDrawer">Cancelar</button>
+      <button class="btn primary" data-act="savePackage" data-id="${id||''}">Guardar</button>`
+  });
+}
+
+function policyForm(){
+  const s = state.settings;
+  openDrawer({
+    eyebrow:'Reglas del estudio', title:'Editar política de asistencia',
+    desc:'Cambiar esto afecta cómo el portal descuenta sesiones. Recuerda reflejar el mismo texto en My SOLÜA.',
+    body:`<div class="fgrid">
+      <div class="field"><label>Ventana de cambios (horas)</label><input class="input" id="pgHours" type="number" min="0" max="72" value="${s.cancelHours}" /></div>
+      <div class="field"><label>Tolerancia de llegada (min)</label><input class="input" id="pgLate" type="number" min="0" max="30" value="${s.lateToleranceMin}" /></div>
+      <div class="field full"><label>Cancelación con anticipación suficiente</label><select class="select" id="pgCredit">
+        <option value="devolver" ${s.creditOnEarlyCancel==='devolver'?'selected':''}>Devuelve la sesión al paquete</option>
+        <option value="consumir" ${s.creditOnEarlyCancel==='consumir'?'selected':''}>Consume la sesión</option>
+      </select><small>En el Master Brief esto sigue sujeto a las condiciones comerciales de cada paquete.</small></div>
+      <div class="field full"><label>Texto de la política (el que ve la clienta)</label><textarea class="textarea" id="pgText" style="min-height:130px">${esc(s.policyText)}</textarea></div>
+      <div class="field full"><label>Texto de lista de espera</label><textarea class="textarea" id="pgWait">${esc(s.waitlistText)}</textarea></div>
+      <div class="field full"><label>Nota sobre el crédito en cancelación anticipada</label><textarea class="textarea" id="pgEarly">${esc(s.earlyCancelText)}</textarea></div>
+    </div>`,
+    actions:`<button class="btn ghost" data-act="closeDrawer">Cancelar</button>
+      <button class="btn primary" data-act="savePolicy">Guardar política</button>`
+  });
+}
+
+function hoursForm(){
+  const s = state.settings;
+  const dias = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+  openDrawer({
+    eyebrow:'Configuración', title:'Horario del estudio',
+    body:`<div class="fgrid">
+      <div class="field"><label>Abre</label><input class="input" id="hFrom" type="time" value="${s.openFrom}" /></div>
+      <div class="field"><label>Cierra</label><input class="input" id="hTo" type="time" value="${s.openTo}" /></div>
+      <div class="field full"><label>Duración de cada bloque de agenda (min)</label><select class="select" id="hSlot">
+        ${[30,45,55,60,75,90].map(n=>`<option value="${n}" ${s.slotMin===n?'selected':''}>${n} minutos</option>`).join('')}
+      </select></div>
+      <div class="field full"><label>Días cerrados</label>
+        <div class="stack">${dias.map((d,i)=>`<label class="checkline"><input type="checkbox" class="hClosed" value="${i}" ${(s.closedDays||[]).includes(i)?'checked':''} /> ${d}</label>`).join('')}</div>
+      </div>
+    </div>`,
+    actions:`<button class="btn ghost" data-act="closeDrawer">Cancelar</button>
+      <button class="btn primary" data-act="saveHours">Guardar</button>`
+  });
+}
+
+function confirmDrawer({title, desc, body='', confirmLabel='Confirmar', act, data={}, tone='primary'}){
+  openDrawer({
+    eyebrow:'Confirmación', title, desc, body,
+    actions:`<button class="btn ghost" data-act="closeDrawer">Cancelar</button>
+      <button class="btn ${tone}" data-act="${act}" ${Object.entries(data).map(([k,v])=>`data-${k}="${esc(v)}"`).join(' ')}>${esc(confirmLabel)}</button>`
+  });
+}
+
+/* ============================================================
+   Acciones · todas escriben en Supabase
+   ============================================================ */
+
+async function setStatus(id, st){
+  const s = state.sessions.find(x => x.id === id);
+  if(!s) return;
+  const quienes = (s.clientIds || []).map(c => cli(c).name).join(', ');
+
+  if(st === 'cancelada' && !canChange(s) && !s._confirmLate){
+    confirmDrawer({
+      title:'Cancelar fuera del plazo',
+      desc:`Faltan menos de ${state.settings.cancelHours} horas para esta sesión.`,
+      body:`<div class="notice">${esc(state.settings.policyText)}</div>
+        <p class="small muted mt">Si continúas, la sesión se registra como cancelada y cuenta como una sesión utilizada del paquete de ${esc(quienes || 'la clienta')}.</p>`,
+      confirmLabel:'Cancelar y descontar sesión', act:'confirmLateCancel', data:{id}, tone:'bad'
+    });
+    return;
+  }
+
+  const mensaje = st === 'asistio'    ? 'Asistencia registrada.'
+                : st === 'no_asistio' ? 'Inasistencia registrada. Se descontó la sesión del paquete.'
+                : st === 'cancelada'  ? (canChange(s) ? 'Sesión cancelada dentro del plazo.' : 'Sesión cancelada. Se descontó del paquete.')
+                : 'Sesión actualizada.';
+
+  await aplicar(sb.rpc('registrar_estado_sesion', {p_sesion:id, p_estado:st}), mensaje);
+}
+
+async function guardarSesion(id, isBlock){
+  const cand = readSessionForm(id || null, isBlock);
+  const caja = $('#conflictBox');
+  const avisar = txt => { if(caja) caja.innerHTML = `<div class="notice mt">${txt}</div>`; else toast(txt.replace(/<[^>]+>/g,'')); };
+
+  if(!isBlock){
+    const cap = svc(cand.serviceId).capacity;
+    if(cand.clientIds.length > cap){
+      avisar(`Este servicio admite hasta ${cap} ${cap===1?'persona':'personas'}. Quita a alguien o cambia el servicio.`);
+      return;
+    }
+  }
+  const cfs = conflictsFor(cand);
+  if(cfs.length){
+    avisar('<strong>No se puede agendar así:</strong><br>' + cfs.map(c => {
+      const w = c.kind === 'espacio' ? res(cand.resourceId).name
+              : c.kind === 'instructora' ? stf(cand.staffId).name
+              : cli(c.clientId).name;
+      return `${esc(w)} ya tiene algo a las ${esc(c.s.time)} (${esc(sessionTitle(c.s))}).`;
+    }).join('<br>'));
+    return;
+  }
+
+  const fila = {
+    fecha: cand.date,
+    hora: cand.time,
+    duracion_min: isBlock ? state.settings.slotMin : svc(cand.serviceId).duration,
+    servicio_id: isBlock ? null : cand.serviceId,
+    espacio_id: cand.resourceId,
+    instructor_id: cand.staffId || null,
+    nota: cand.note || null
+  };
+
+  try{
+    let sesionId = id;
+    if(id){
+      const { error } = await sb.from('sesiones').update(fila).eq('id', id);
+      if(error) throw error;
+    }else{
+      fila.estado = isBlock ? 'bloqueo' : 'reservada';
+      fila.creado_por = sesionUsuario.id;
+      const { data, error } = await sb.from('sesiones').insert(fila).select('id').single();
+      if(error) throw error;
+      sesionId = data.id;
+    }
+
+    if(!isBlock){
+      const previos = id ? ((state.sessions.find(x => x.id === id) || {}).clientIds || []) : [];
+      const quitar = previos.filter(c => !cand.clientIds.includes(c));
+      const poner  = cand.clientIds.filter(c => !previos.includes(c));
+      if(quitar.length){
+        const { error } = await sb.from('sesion_clientes').delete().eq('sesion_id', sesionId).in('cliente_id', quitar);
+        if(error) throw error;
+      }
+      if(poner.length){
+        const { error } = await sb.from('sesion_clientes').insert(poner.map(c => ({sesion_id:sesionId, cliente_id:c})));
+        if(error) throw error;
+      }
+    }
+
+    await cargar(); closeDrawer(); render();
+    toast(id ? 'Sesión actualizada.' : 'Sesión agendada.');
+  }catch(e){
+    avisar(esc(errorLegible(e)));
+  }
+}
+
+function backupText(){ return JSON.stringify(state, null, 2); }
+
+function showBackupText(){
+  openDrawer({
+    eyebrow:'Respaldo', title:'Copia manual',
+    desc:'Selecciona todo el texto, cópialo y pégalo en un archivo con extensión .json.',
+    body:`<textarea class="textarea" style="min-height:320px;font-size:11px" readonly>${esc(backupText())}</textarea>`,
+    actions:`<button class="btn ghost" data-act="closeDrawer">Cerrar</button>`
+  });
+}
+
+async function doCopyBackup(){
+  try{
+    await navigator.clipboard.writeText(backupText());
+    toast('Copia en el portapapeles. Pégala en un archivo .json.');
+  }catch(e){ showBackupText(); }
+}
+
+async function doExport(){
+  const filename = `SOLUA_Studio_copia_${today()}.json`;
+  const txt = backupText();
+  let dl = null;
+  try{ if(window.claude && typeof claude.use === 'function') dl = await claude.use('downloads'); }catch(e){ dl = null; }
+  if(dl){
+    try{ await dl.save({filename, data:txt}); toast('Copia guardada.'); }
+    catch(e){ toast('No se completó la descarga. Usa «Copiar copia».'); }
+    return;
+  }
+  const blob = new Blob([txt], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click(); URL.revokeObjectURL(a.href);
+  toast('Copia descargada.');
+}
+
+/* ---------- Router de eventos ---------- */
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-act]');
+  if(!t) return;
+  const a = t.dataset.act, id = t.dataset.id;
+  if(a === 'closeDrawerBg' && e.target !== t) return;
+
+  switch(a){
+    case 'nav': view = t.dataset.view; closeDrawer(); render(); break;
+    case 'theme': state.theme = state.theme === 'dark' ? 'light' : 'dark'; save(); render(); break;
+    case 'closeDrawer': case 'closeDrawerBg': closeDrawer(); break;
+    case 'recargar': await cargar(); render(); toast('Datos actualizados.'); break;
+    case 'salir':
+      await sb.auth.signOut();
+      sesionUsuario = null; perfil = null; state = estadoVacio();
+      closeDrawer(); pantallaAcceso();
+      break;
+
+    case 'agendaMode': agendaMode = t.dataset.m; render(); break;
+    case 'agendaMove': agendaDate = addDays(agendaDate, Number(t.dataset.n) * (agendaMode === 'semana' ? 7 : 1)); render(); break;
+    case 'agendaToday': agendaDate = today(); render(); break;
+
+    case 'newSession': sessionDrawer({date:t.dataset.date, time:t.dataset.time, res:t.dataset.res, client:t.dataset.client, block:t.dataset.block}); break;
+    case 'editSession': sessionDrawer({id}); break;
+    case 'saveSession': await guardarSesion(t.dataset.id || null, !!t.dataset.block); break;
+
+    case 'deleteSession':
+      confirmDrawer({
+        title:'Eliminar sesión',
+        desc:'Se borra de la agenda por completo. Si la clienta no vino, es mejor registrarla como inasistencia.',
+        body:`<div class="notice">Las sesiones ya descontadas del paquete no se devuelven al eliminar. Para devolverlas, primero regrésala a «Reservada».</div>`,
+        confirmLabel:'Eliminar', act:'confirmDelete', data:{id}, tone:'bad'
+      });
+      break;
+    case 'confirmDelete':
+      await aplicar(sb.from('sesiones').delete().eq('id', id), 'Sesión eliminada.');
+      break;
+
+    case 'setStatus': await setStatus(id, t.dataset.st); break;
+    case 'confirmLateCancel': {
+      const s = state.sessions.find(x => x.id === id);
+      if(s) s._confirmLate = true;
+      await setStatus(id, 'cancelada');
+      break;
+    }
+
+    case 'openClient': openClientId = id; clientDrawer(id); break;
+    case 'newClient': clientForm(null); break;
+    case 'editClient': clientForm(id); break;
+    case 'saveClient': {
+      const nombre = $('#cName').value.trim();
+      if(!nombre){ toast('El nombre es obligatorio.'); return; }
+      const fila = {
+        nombre,
+        telefono: $('#cPhone').value.trim() || null,
+        email: $('#cEmail').value.trim() || null,
+        experiencia: $('#cExp').value,
+        salud: $('#cHealth').value.trim() || null,
+        nota: $('#cNote').value.trim() || null
+      };
+      await aplicar(t.dataset.id ? sb.from('clientes').update(fila).eq('id', t.dataset.id)
+                                 : sb.from('clientes').insert(fila), 'Cliente guardado.');
+      break;
+    }
+    case 'toggleClientStatus': {
+      const c = cli(id);
+      await aplicar(sb.from('clientes').update({estado: c.status === 'activo' ? 'inactivo' : 'activo'}).eq('id', id),
+                    c.status === 'activo' ? 'Cliente en pausa.' : 'Cliente reactivado.');
+      break;
+    }
+
+    case 'sellPackage': saleForm(t.dataset.client); break;
+    case 'saveSale': {
+      const clientId = $('#vClient').value, packageId = $('#vPack').value;
+      if(!clientId){ toast('Elige un cliente.'); return; }
+      const monto = $('#vAmount').value === '' ? null : Number($('#vAmount').value);
+      const p = pack(packageId);
+      await aplicar(sb.rpc('vender_paquete', {
+        p_cliente:clientId, p_paquete:packageId, p_monto:monto,
+        p_metodo:$('#vMethod').value, p_nota:$('#vNote').value.trim() || null
+      }), `Venta registrada. ${p.credits} sesiones vigentes ${p.validityDays} días.`);
+      break;
+    }
+
+    case 'newLead': leadForm(); break;
+    case 'saveLead': {
+      const nombre = $('#lName').value.trim();
+      if(!nombre){ toast('El nombre es obligatorio.'); return; }
+      await aplicar(sb.from('interesados').insert({
+        nombre,
+        telefono:$('#lPhone').value.trim() || null,
+        origen:$('#lSource').value,
+        interes:$('#lInterest').value.trim() || 'Por definir',
+        nota:$('#lNote').value.trim() || null,
+        creado_por:sesionUsuario.id
+      }), 'Interesada registrada.');
+      break;
+    }
+    case 'convertLead': {
+      const l = state.leads.find(x => x.id === id);
+      if(!l) break;
+      try{
+        const { error:e1 } = await sb.from('clientes').insert({
+          nombre:l.name, telefono:l.phone || null,
+          experiencia:'Primera vez en Gyrotonic',
+          nota:`Llegó por ${l.source}. ${l.note || ''}`.trim()
+        });
+        if(e1) throw e1;
+        const { error:e2 } = await sb.from('interesados').update({estado:'convertido'}).eq('id', id);
+        if(e2) throw e2;
+        await cargar(); render();
+        toast(`${l.name} ya es cliente. Puedes venderle un paquete.`);
+      }catch(err){ toast(errorLegible(err)); }
+      break;
+    }
+
+    case 'newService': serviceForm(null); break;
+    case 'editService': serviceForm(id); break;
+    case 'saveService': {
+      const fila = {
+        nombre:$('#sName').value.trim(), duracion_min:Number($('#sDur').value) || 55,
+        capacidad:Number($('#sCap').value) || 1, precio:Number($('#sPrice').value) || 0,
+        elemento:$('#sEl').value, tipo_espacio:$('#sResType').value,
+        activo: !!$('#sActive').value, nota:$('#sNote').value.trim() || null
+      };
+      if(!fila.nombre){ toast('El nombre es obligatorio.'); return; }
+      await aplicar(t.dataset.id ? sb.from('servicios').update(fila).eq('id', t.dataset.id)
+                                 : sb.from('servicios').insert(fila), 'Servicio guardado.');
+      break;
+    }
+    case 'newResource': resourceForm(null); break;
+    case 'editResource': resourceForm(id); break;
+    case 'saveResource': {
+      const fila = {
+        nombre:$('#rName').value.trim(), tipo:$('#rType').value,
+        capacidad:Number($('#rCap').value) || 1,
+        activo: !!$('#rActive').value, nota:$('#rNote').value.trim() || null
+      };
+      if(!fila.nombre){ toast('El nombre es obligatorio.'); return; }
+      await aplicar(t.dataset.id ? sb.from('espacios').update(fila).eq('id', t.dataset.id)
+                                 : sb.from('espacios').insert(fila), 'Espacio guardado.');
+      break;
+    }
+    case 'editStaff': staffForm(id); break;
+    case 'saveStaff': {
+      const fila = {
+        nombre:$('#pName').value.trim(),
+        telefono:$('#pPhone').value.trim() || null
+      };
+      if(!fila.nombre){ toast('El nombre es obligatorio.'); return; }
+      if(!$('#pRole').disabled){
+        fila.rol = ROL_DB[$('#pRole').value] || 'instructor';
+        fila.activo = !!$('#pActive').value;
+      }
+      await aplicar(sb.from('perfiles').update(fila).eq('id', t.dataset.id), 'Equipo actualizado.');
+      break;
+    }
+    case 'newPackage': packageForm(null); break;
+    case 'editPackage': packageForm(id); break;
+    case 'savePackage': {
+      const fila = {
+        nombre:$('#kName').value.trim(), sesiones:Number($('#kCredits').value) || 1,
+        vigencia_dias:Number($('#kDays').value) || 30, precio:Number($('#kPrice').value) || 0,
+        tipo:$('#kKind').value, activo: !!$('#kActive').value,
+        nota:$('#kNote').value.trim() || null
+      };
+      if(!fila.nombre){ toast('El nombre es obligatorio.'); return; }
+      await aplicar(t.dataset.id ? sb.from('paquetes').update(fila).eq('id', t.dataset.id)
+                                 : sb.from('paquetes').insert(fila), 'Catálogo actualizado.');
+      break;
+    }
+
+    case 'editPolicy': policyForm(); break;
+    case 'savePolicy':
+      await aplicar(sb.from('ajustes').update({
+        horas_cancelacion:Number($('#pgHours').value) || 0,
+        tolerancia_min:Number($('#pgLate').value) || 0,
+        credito_cancel_previa:$('#pgCredit').value,
+        texto_politica:$('#pgText').value.trim(),
+        texto_espera:$('#pgWait').value.trim(),
+        texto_cancel_previa:$('#pgEarly').value.trim(),
+        actualizado_en:new Date().toISOString()
+      }).eq('id', 1), 'Política guardada. Recuerda reflejar el mismo texto en My SOLÜA.');
+      break;
+    case 'editHours': hoursForm(); break;
+    case 'saveHours':
+      await aplicar(sb.from('ajustes').update({
+        abre:$('#hFrom').value || '06:00',
+        cierra:$('#hTo').value || '21:00',
+        bloque_min:Number($('#hSlot').value) || 60,
+        dias_cerrados:$$('.hClosed').filter(i => i.checked).map(i => Number(i.value)),
+        actualizado_en:new Date().toISOString()
+      }).eq('id', 1), 'Horario actualizado.');
+      break;
+
+    case 'notifyWait':
+      await aplicar(sb.from('lista_espera').update({avisado:true}).eq('id', id), 'Marcada como avisada.');
+      break;
+    case 'dropWait':
+      await aplicar(sb.from('lista_espera').delete().eq('id', id), 'Quitada de la lista.');
+      break;
+
+    case 'export': await doExport(); break;
+    case 'copyBackup': await doCopyBackup(); break;
+
+    case 'entrar': await entrar(); break;
+    case 'registrar': await registrar(); break;
+    case 'modoAcceso': pantallaAcceso(t.dataset.modo); break;
+  }
+});
+
+document.addEventListener('change', async e => {
+  const sel = e.target;
+  if(sel.id === 'leadFilterSel'){ leadFilter = sel.value; render(); return; }
+
+  const cont = sel.closest('[data-act]');
+  const act = cont ? cont.dataset.act : null;
+
+  if(act === 'leadStatus'){
+    await aplicar(sb.from('interesados').update({estado:sel.value}).eq('id', cont.dataset.id), null);
+    return;
+  }
+  if(act === 'toggleDecision'){
+    await aplicar(sb.from('decisiones').update({hecho:sel.checked}).eq('id', cont.dataset.id), null);
+    return;
+  }
+  if(['fService','fTime','fDate','fRes','fStaff'].includes(sel.id)){
+    const box = $('#conflictBox'); if(box) box.innerHTML = '';
+  }
+});
+
+document.addEventListener('input', e => {
+  if(e.target.id === 'cliSearch'){
+    clientSearch = e.target.value;
+    const pos = e.target.selectionStart;
+    render();
+    const f = $('#cliSearch'); if(f){ f.focus(); f.setSelectionRange(pos, pos); }
+  }
+});
+
+document.addEventListener('click', e => {
+  const seg = e.target.closest('[data-act="cliFilter"]');
+  if(seg){ clientFilter = seg.dataset.f; render(); }
+  const sr = e.target.closest('[data-act="salesRange"]');
+  if(sr){ salesRange = sr.dataset.r; render(); }
+});
+
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape') closeDrawer();
+  if(e.key === 'Enter' && $('#aEmail')){
+    e.preventDefault();
+    const btn = $('#aBtn'); if(btn) btn.click();
+  }
+});
+
+/* ============================================================
+   Acceso
+   ============================================================ */
+function traducirAuth(error){
+  const m = String((error && error.message) || error || '');
+  if(/Invalid login credentials/i.test(m)) return 'Correo o contraseña incorrectos.';
+  if(/Email not confirmed/i.test(m))      return 'Falta confirmar tu correo. Busca el mensaje de Supabase en tu bandeja (revisa también spam).';
+  if(/User already registered|already been registered/i.test(m)) return 'Ese correo ya tiene cuenta. Inicia sesión.';
+  if(/Password should be at least/i.test(m)) return 'La contraseña debe tener al menos 6 caracteres.';
+  if(/rate limit|too many/i.test(m))      return 'Demasiados intentos. Espera un momento y vuelve a probar.';
+  if(/Failed to fetch|NetworkError/i.test(m)) return 'No hay conexión con el servidor.';
+  return m || 'No pudimos completar la acción.';
+}
+
+function mensajeAcceso(txt, tipo = 'err'){
+  const el = $('#authMsg');
+  if(el){ el.className = 'auth-msg ' + tipo; el.textContent = txt; }
+}
+
+function pantallaAcceso(modo = 'entrar', msg = '', tipo = 'err'){
+  document.documentElement.setAttribute('data-theme', state.theme);
+  $('#appShell').classList.add('oculto');
+  const registro = modo === 'registro';
+  $('#authHost').innerHTML = `
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-mark">S</div>
+      <h1>${registro ? 'Crea tu acceso' : 'SOLÜA Studio'}</h1>
+      <p class="lead">${registro
+        ? 'Para el equipo del estudio. Quien se registre después de dirección entra como instructora.'
+        : 'Portal interno de operación. Entra con tu cuenta del estudio.'}</p>
+      ${registro ? `<div class="field"><label>Tu nombre</label><input class="input" id="aNombre" placeholder="Nombre y apellido" autocomplete="name" /></div>` : ''}
+      <div class="field"><label>Correo</label><input class="input" id="aEmail" type="email" placeholder="nombre@correo.com" autocomplete="email" /></div>
+      <div class="field"><label>Contraseña</label><input class="input" id="aPass" type="password" placeholder="${registro ? 'Mínimo 6 caracteres' : 'Tu contraseña'}" autocomplete="${registro ? 'new-password' : 'current-password'}" /></div>
+      <button class="btn primary full" id="aBtn" data-act="${registro ? 'registrar' : 'entrar'}">${registro ? 'Crear mi acceso' : 'Entrar'}</button>
+      <div class="auth-msg ${tipo}" id="authMsg">${esc(msg)}</div>
+      <div class="auth-switch">
+        ${registro
+          ? `¿Ya tienes acceso? <button data-act="modoAcceso" data-modo="entrar">Inicia sesión</button>`
+          : `¿Eres del equipo y aún no tienes acceso? <button data-act="modoAcceso" data-modo="registro">Crear cuenta</button>`}
+      </div>
+    </div>
+  </div>`;
+  const f = $('#aEmail'); if(f) f.focus();
+}
+
+async function entrar(){
+  const email = ($('#aEmail').value || '').trim();
+  const pass  = $('#aPass').value || '';
+  if(!email || !pass){ mensajeAcceso('Escribe tu correo y tu contraseña.'); return; }
+  const btn = $('#aBtn'); btn.disabled = true; btn.textContent = 'Entrando…';
+  const { error } = await sb.auth.signInWithPassword({email, password:pass});
+  btn.disabled = false; btn.textContent = 'Entrar';
+  if(error){ mensajeAcceso(traducirAuth(error)); return; }
+  await iniciarSesion();
+}
+
+async function registrar(){
+  const nombre = ($('#aNombre').value || '').trim();
+  const email  = ($('#aEmail').value || '').trim();
+  const pass   = $('#aPass').value || '';
+  if(!nombre || !email || !pass){ mensajeAcceso('Completa tu nombre, correo y contraseña.'); return; }
+  const btn = $('#aBtn'); btn.disabled = true; btn.textContent = 'Creando…';
+  const { data, error } = await sb.auth.signUp({email, password:pass, options:{data:{nombre}}});
+  btn.disabled = false; btn.textContent = 'Crear mi acceso';
+  if(error){ mensajeAcceso(traducirAuth(error)); return; }
+  if(data.session){ await iniciarSesion(); return; }
+  pantallaAcceso('entrar', 'Te enviamos un correo para confirmar tu cuenta. Ábrelo y vuelve aquí para entrar.', 'ok');
+}
+
+async function iniciarSesion(){
+  const { data:{ user } } = await sb.auth.getUser();
+  if(!user){ pantallaAcceso(); return; }
+  sesionUsuario = user;
+
+  const { data:p, error } = await sb.from('perfiles').select('*').eq('id', user.id).maybeSingle();
+  if(error || !p){
+    await sb.auth.signOut();
+    pantallaAcceso('entrar', 'Tu cuenta todavía no tiene perfil en el estudio. Pide a dirección que lo revise.');
+    return;
+  }
+  if(!p.activo){
+    await sb.auth.signOut();
+    pantallaAcceso('entrar', 'Tu acceso está suspendido. Pide a dirección que lo reactive.');
+    return;
+  }
+
+  perfil = p;
+  $('#authHost').innerHTML = '';
+  $('#appShell').classList.remove('oculto');
+  $('#main').innerHTML = '<div class="cargando">Cargando la operación del estudio…</div>';
+  await cargar();
+  render();
+}
+
+async function arranque(){
+  document.documentElement.setAttribute('data-theme', state.theme);
+  try{
+    const { data:{ session } } = await sb.auth.getSession();
+    if(session) await iniciarSesion(); else pantallaAcceso();
+  }catch(e){
+    pantallaAcceso('entrar', traducirAuth(e));
+  }
+}
+
+if(window.sb) arranque();
+else window.addEventListener('sb-listo', arranque);
+
+</script>
+</body>
+</html>
