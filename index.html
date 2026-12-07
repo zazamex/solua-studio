@@ -1449,7 +1449,7 @@ function staffForm(id){
         <option value="1" ${p.active?'selected':''}>Activo</option><option value="" ${!p.active?'selected':''}>Suspendido</option>
       </select></div>
     </div>
-    <div class="notice info">Para dar de alta a alguien nuevo, pídele que se registre en el portal con su correo. Aparecerá aquí como instructora y tú le asignas el rol.</div>`,
+    <div class="notice info">Para dar de alta a alguien, pídele que se registre en el portal con su correo. Aparecerá aquí <strong>sin acceso</strong> hasta que tú le asignes un rol y lo pongas en Activo. Nadie entra al estudio sin que tú lo autorices.</div>`,
     actions:`<button class="btn ghost" data-act="closeDrawer">Cancelar</button>
       <button class="btn primary" data-act="saveStaff" data-id="${id||''}">Guardar</button>`
   });
@@ -1943,7 +1943,7 @@ function pantallaAcceso(modo = 'entrar', msg = '', tipo = 'err'){
       <div class="auth-mark">S</div>
       <h1>${registro ? 'Crea tu acceso' : 'SOLÜA Studio'}</h1>
       <p class="lead">${registro
-        ? 'Para el equipo del estudio. Quien se registre después de dirección entra como instructora.'
+        ? 'Solo para el equipo del estudio. Tu cuenta queda pendiente y sin acceso hasta que dirección la autorice.'
         : 'Portal interno de operación. Entra con tu cuenta del estudio.'}</p>
       ${registro ? `<div class="field"><label>Tu nombre</label><input class="input" id="aNombre" placeholder="Nombre y apellido" autocomplete="name" /></div>` : ''}
       <div class="field"><label>Correo</label><input class="input" id="aEmail" type="email" placeholder="nombre@correo.com" autocomplete="email" /></div>
@@ -1981,7 +1981,7 @@ async function registrar(){
   btn.disabled = false; btn.textContent = 'Crear mi acceso';
   if(error){ mensajeAcceso(traducirAuth(error)); return; }
   if(data.session){ await iniciarSesion(); return; }
-  pantallaAcceso('entrar', 'Te enviamos un correo para confirmar tu cuenta. Ábrelo y vuelve aquí para entrar.', 'ok');
+  pantallaAcceso('entrar', 'Te enviamos un correo para confirmar tu cuenta. Ábrelo y, una vez que dirección autorice tu acceso, podrás entrar.', 'ok');
 }
 
 async function iniciarSesion(){
@@ -1997,7 +1997,7 @@ async function iniciarSesion(){
   }
   if(!p.activo){
     await sb.auth.signOut();
-    pantallaAcceso('entrar', 'Tu acceso está suspendido. Pide a dirección que lo reactive.');
+    pantallaAcceso('entrar', 'Tu cuenta existe, pero todavía no tiene acceso al estudio. Dirección debe autorizarla desde el portal.');
     return;
   }
 
